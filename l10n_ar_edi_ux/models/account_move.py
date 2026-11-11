@@ -7,6 +7,21 @@ from zeep.exceptions import TransportError
 
 _logger = logging.getLogger(__name__)
 
+# Data ARCA already has for an accepted document: changing it in Odoo leaves both out of sync.
+L10N_AR_FISCAL_FIELDS = (
+    "partner_id",
+    "invoice_date",
+    "journal_id",
+    "move_type",
+    "l10n_latam_document_type_id",
+    "currency_id",
+    "invoice_currency_rate",
+    "name",
+    "l10n_ar_afip_auth_code",
+    "l10n_ar_afip_result",
+)
+L10N_AR_FISCAL_LINE_FIELDS = ("quantity", "price_unit", "discount", "tax_ids")
+
 
 class AccountMove(models.Model):
     _inherit = "account.move"
@@ -22,6 +37,46 @@ class AccountMove(models.Model):
     # Esto se podria sugerir para hacerlo en odoo oficial
     l10n_ar_afip_service_start = fields.Date(copy=False)
     l10n_ar_afip_service_end = fields.Date(copy=False)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_l10n_ar_afip_authorized(self):
+        authorized = self.filtered(lambda x: x.journal_id.l10n_ar_afip_ws and x.l10n_ar_afip_result in ("A", "O"))
+        if authorized:
+            raise UserError(
+                _(
+                    "You can't delete documents already authorized in ARCA (they have a CAE): %(documents)s.\n"
+                    "Issue a credit note to cancel them. Deleting an authorized document puts the numbering "
+                    "out of sync with ARCA and can cause errors in your tax returns.",
+                    documents=", ".join(authorized.mapped("display_name")),
+                )
+            )
+
+    def _l10n_ar_fiscal_locked(self):
+        """Documents accepted by ARCA in production. Testing databases are left out so sequences can still be
+        tried there. A CAE typed by hand has no ARCA result, so it is not locked either."""
+        return self.filtered(
+            lambda x: x.journal_id.l10n_ar_afip_ws
+            and x.l10n_ar_afip_result in ("A", "O")
+            and x.company_id.l10n_ar_afip_ws_environment == "production"
+        )
+
+    def _l10n_ar_check_fiscal_lock(self, labels):
+        locked = self._l10n_ar_fiscal_locked()
+        if locked:
+            raise UserError(
+                _(
+                    "These documents were already accepted by ARCA, so their fiscal data can't be changed: "
+                    "%(documents)s.\nFields: %(fields)s.\n\n"
+                    "To correct them, issue a credit note and a new document.",
+                    documents=", ".join(locked.mapped("display_name")),
+                    fields=", ".join(labels),
+                )
+            )
+
+    def write(self, vals):
+        if changed := [name for name in L10N_AR_FISCAL_FIELDS if name in vals]:
+            self._l10n_ar_check_fiscal_lock([self._fields[name]._description_string(self.env) for name in changed])
+        return super().write(vals)
 
     def _found_related_invoice(self):
         """
