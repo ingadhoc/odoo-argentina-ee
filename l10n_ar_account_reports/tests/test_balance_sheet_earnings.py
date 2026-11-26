@@ -65,9 +65,11 @@ class TestBalanceSheetEarnings(AccountTestInvoicingCommon):
         earnings = {}
         for line in self.report._get_lines(options):
             # Line ids carry their parents' ids; the report line comes before its unfolded children.
-            code = codes.get(self.report._get_res_id_from_line_id(line["id"], "account.report.line"))
+            # By attribute and not by key: __getitem__ on a report data object logs a warning each
+            # time, and runbot turns the build red on them (account_reports/utils/report_data_objects.py).
+            code = codes.get(self.report._get_res_id_from_line_id(line.id, "account.report.line"))
             if code and code not in earnings:
-                earnings[code] = line["columns"][0]["no_format"]
+                earnings[code] = line.columns[0].no_format
         return earnings
 
     def test_other_expense_account_gets_eerr_tag(self):

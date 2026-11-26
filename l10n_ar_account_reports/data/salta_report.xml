@@ -20,7 +20,7 @@
         <field name="line_ids">
             <record id="l10n_ar_salta_report_salta_perceptions_line" model="account.report.line">
                 <field name="name">Sale Perceptions</field>
-                <field name="domain_formula">-sum([("tax_line_id.l10n_ar_state_id.code", "=", "A"), ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"), ("tax_line_id.type_tax_use", "=", "sale")])</field>
+                <field name="domain_formula">-sum([("tax_line_id.l10n_ar_state_id.code", "=", "A"), ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"), "&amp;", ("tax_line_id.is_withholding_tax", "=", False), ("tax_line_id.type_tax_use", "=", "sale")])</field>
             </record>
         </field>
     </record>

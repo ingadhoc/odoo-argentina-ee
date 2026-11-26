@@ -1,9 +1,17 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import re
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .helpers import get_standard_lines_domain, remove_accents_and_dieresis, validate_document_numbers
+from .helpers import (
+    get_standard_lines_domain,
+    get_tax_rate,
+    is_identified_with_cuit,
+    remove_accents_and_dieresis,
+    validate_document_numbers,
+)
 
 
 class L10n_ArTucumanReportHandler(models.AbstractModel):
@@ -88,8 +96,12 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             ("tax_line_id.l10n_ar_state_id.code", "=", "T"),
             ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"),
             "|",
+            "&",
+            ("tax_line_id.is_withholding_tax", "=", False),
             ("tax_line_id.type_tax_use", "=", "sale"),
-            ("tax_line_id.l10n_ar_withholding_payment_type", "=", "supplier"),
+            "&",
+            ("tax_line_id.is_withholding_tax", "=", True),
+            ("tax_line_id.type_tax_use", "=", "purchase"),
         ] + get_standard_lines_domain(self.env["account.report"].get_report_company_ids(options), options)
 
         # lo hacemos igual que está hoy, probablemente tengamos que hacer busqueda negativa para los otros casos?
@@ -143,18 +155,50 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
                 % (", ".join(move_lines_with_five_digits_pos.mapped("move_id.name")))
             )
 
+    @api.model
+    def _tucuman_document_number(self, partner):
+        """The CUIT digits of the partner, which is the number the file reports."""
+        return re.sub(r"\D", "", partner.vat or "")
+
+    @api.model
+    def _tucuman_validate_identification(self, move_lines):
+        """Solo DATOS y RETPER informan la identificación del contacto, así que se valida acá y
+        no en las validaciones generales, para no bloquear NCFACT, que no la informa.
+
+        Hasta 19 el número salía de ``l10n_ar_vat``, que daba el CUIT o nada: un contacto sin CUIT
+        escribía un registro corrido. Informamos el mismo dato y frenamos en vez de corromper el
+        archivo. Que el archivo pase a informar otras identificaciones (DNI, CUIL) es un cambio
+        funcional y lo decide el PO, no la migración.
+        """
+        if invalid := move_lines.filtered(lambda line: not is_identified_with_cuit(line.partner_id)):
+            raise UserError(
+                _("The following documents have a contact without a valid CUIT:\n%s")
+                % "\n".join(
+                    f"- {line.move_id.name}: {line.partner_id.display_name or _('no contact')}" for line in invalid
+                )
+            )
+
+    @api.model
+    def _tucuman_partner_identification(self, partner):
+        """Campos 2 (TIPODOC, 2) y 3 (DOCUMENTO, 11), los dos de ancho fijo.
+
+        Hasta 19 salían de ``l10n_latam_identification_type_id.l10n_ar_afip_code`` y de
+        ``l10n_ar_vat``; en 20 esos campos no están y el mismo dato sale del identificador con el
+        que se identifica al contacto, que ``_tucuman_validate_identification`` ya acotó al CUIT.
+        """
+        return partner.l10n_ar_afip_code + self._tucuman_document_number(partner)
+
     def _get_tucuman_datos_txt_file(self, move_lines):
         """Genera el contenido del archivo DATOS.txt para Tucumán."""
+        self._tucuman_validate_identification(move_lines)
         lines = []
         for line in move_lines:
             content = ""
             is_perception = line.move_id.is_invoice()
             # 1, FECHA, longitud: 8. Formato AAAAMMDD
             content += fields.Date.from_string(line.date).strftime("%Y%m%d")
-            # 2, TIPODOC, longitud: 2
-            content += line.partner_id.l10n_latam_identification_type_id.l10n_ar_afip_code
-            # 3, DOCUMENTO, longitud: 11
-            content += line.partner_id.l10n_ar_vat
+            # 2, TIPODOC, longitud: 2 y 3, DOCUMENTO, longitud: 11
+            content += self._tucuman_partner_identification(line.partner_id)
             # 4, TIPO COMP, longitud: 2
             # 99 para retenciones por el ejemplo que pasó en el archivo adjunto el cliente en la tarea 38200
             content += line.move_id.l10n_latam_document_type_id.code.zfill(2) if is_perception else "99"
@@ -174,7 +218,7 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             content += "%015.2f" % (abs(line.tax_base_amount) if is_perception else line.withholding_id.base_amount)
             # 9, PORCENTAJE/ALICUOTA, longitud: 6,3
             tax = line._get_settlement_tax()
-            content += "%06.3f" % tax.amount
+            content += "%06.3f" % get_tax_rate(tax)
             # 10, MONTO_RET/PER, longitud: 15,2
             content += "%015.2f" % abs(line.balance)
             content += "\r\n"
@@ -183,16 +227,15 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
 
     def _get_tucuman_retper_txt_file(self, move_lines):
         """Genera el contenido del archivo RETPER.txt para Tucumán."""
+        self._tucuman_validate_identification(move_lines)
         lines = []
         for line in move_lines:
             content = ""
             is_perception = line.move_id.is_invoice()
             # 1, FECHA, longitud: 8. Formato AAAAMMDD
             content += fields.Date.from_string(line.date).strftime("%Y%m%d")
-            # 2, TIPODOC, longitud: 2
-            content += line.partner_id.l10n_latam_identification_type_id.l10n_ar_afip_code
-            # 3, DOCUMENTO, longitud: 11
-            content += line.partner_id.l10n_ar_vat
+            # 2, TIPODOC, longitud: 2 y 3, DOCUMENTO, longitud: 11
+            content += self._tucuman_partner_identification(line.partner_id)
             # 4, TIPO COMP, longitud: 2
             # 99 para retenciones por el ejemplo que pasó en el archivo adjunto el cliente en la tarea 38200
             content += line.move_id.l10n_latam_document_type_id.code.zfill(2) if is_perception else "99"
@@ -213,7 +256,7 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             content += "%015.2f" % (abs(line.tax_base_amount) if is_perception else line.withholding_id.base_amount)
             # 9, PORCENTAJE/ALICUOTA, longitud: 6,3
             tax = line._get_settlement_tax()
-            content += "%06.3f" % tax.amount
+            content += "%06.3f" % get_tax_rate(tax)
             # 10, MONTO_RET/PER, longitud: 15,2
             content += "%015.2f" % abs(line.balance)
             content += "\r\n"
