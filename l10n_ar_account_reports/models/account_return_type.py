@@ -273,6 +273,8 @@ class AccountReturnType(models.Model):
             return [
                 ("tax_line_id.l10n_ar_state_id.code", "=", "A"),
                 ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"),
+                "&",
+                ("tax_line_id.is_withholding_tax", "=", False),
                 ("tax_line_id.type_tax_use", "=", "sale"),
             ]
         if external_id == "l10n_ar_account_reports.ar_santa_fe_iibb_return_type":

@@ -4,7 +4,7 @@ from odoo import _, models
 from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
 from odoo.exceptions import UserError
 
-from .helpers import get_standard_lines_domain, remove_accents_and_dieresis, validate_document_numbers
+from .helpers import get_standard_lines_domain, get_tax_rate, remove_accents_and_dieresis, validate_document_numbers
 
 # Tipos de comprobante que acepta SIPOT en el F912 (pág. 18 de "Información General SIPOT").
 SALTA_DOCUMENT_TYPES = {"invoice": "FA", "debit_note": "ND", "credit_note": "NC"}
@@ -65,6 +65,8 @@ class L10n_ArSaltaReportHandler(models.AbstractModel):
         domain = [
             ("tax_line_id.l10n_ar_state_id.code", "=", "A"),
             ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"),
+            "&",
+            ("tax_line_id.is_withholding_tax", "=", False),
             ("tax_line_id.type_tax_use", "=", "sale"),
         ] + get_standard_lines_domain(self.env["account.report"].get_report_company_ids(options), options)
         return self.env["account.move.line"].search(domain, order="date asc, name asc, id asc")
@@ -102,7 +104,7 @@ class L10n_ArSaltaReportHandler(models.AbstractModel):
             # Monto, base de la percepción (16)
             content += "%016.2f" % abs(line.tax_base_amount)
             # Alícuota (5)
-            content += "%05.2f" % line._get_settlement_tax().amount
+            content += "%05.2f" % get_tax_rate(line._get_settlement_tax())
             # Importe, con "-" a la izquierda en notas de crédito (16)
             content += "%016.2f" % -line.balance
             content += "\r\n"
