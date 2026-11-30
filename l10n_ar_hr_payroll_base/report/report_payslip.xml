@@ -74,7 +74,7 @@
                             <tr>
                                 <td colspan="2"><span t-out="employee.l10n_ar_seniority_date or o.version_id.contract_date_start" t-options="{'widget': 'date'}"/></td>
                                 <td t-out="employee.job_title or employee.job_id.name"/>
-                                <td t-out="employee.ssnid"/>
+                                <td t-out="employee._l10n_ar_cuil()"/>
                                 <td t-out="company.city"/>
                                 <td><span t-out="run.l10n_ar_contribution_date" t-options="{'widget': 'date'}"/></td>
                             </tr>

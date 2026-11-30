@@ -54,7 +54,8 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
         cls.active = cls.ar("afip_code_situation_8")
         cls.employee.sudo().write(
             {
-                "ssnid": "20301234563",
+                # With separators on purpose: the payroll book takes only the digits.
+                "identification_id": "20-30123456-3",
                 "l10n_ar_file_number": "0001",
                 "l10n_ar_situation_ids": [
                     Command.create({"date_from": cls.date_from - relativedelta(years=1), "situation_id": cls.active.id})
@@ -296,6 +297,21 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             )
             expected = f"0101{12:02d}{monday.day:02d}01{monday.day + 3:02d}"
             self.assertEqual(wizard._get_situations(self.employee, slip), expected)
+        with self.subTest("without history the employee is active"):
+            history = self.employee.sudo().l10n_ar_situation_ids
+            self.employee.sudo().l10n_ar_situation_ids = [Command.clear()]
+            slip.compute_sheet()
+            self.assertEqual(
+                [(line.situation_id.code, line.day) for line in slip.l10n_ar_situation_line_ids],
+                [("1", 1), ("12", monday.day), ("1", monday.day + 3)],
+            )
+            self.employee.sudo().l10n_ar_situation_ids = [
+                Command.create({"date_from": line.date_from, "situation_id": line.situation_id.id})
+                for line in history.exists()
+            ] or [
+                Command.create({"date_from": self.date_from - relativedelta(years=1), "situation_id": self.active.id})
+            ]
+            slip.compute_sheet()
         with self.subTest("a fourth change, edited by hand on the payslip, is rejected by the payroll book"):
             slip.l10n_ar_situation_line_ids = [
                 Command.create({"day": monday.day + 10, "situation_id": self.ar("afip_code_situation_1").id})
@@ -347,6 +363,11 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
                 wizard.action_generate()
         for rule in slip.line_ids.salary_rule_id:
             rule.l10n_ar_lsd_code = rule.code
+        with self.subTest("the CUIL comes from the SSN number when the identification number is empty"):
+            employee = self.employee.sudo()
+            employee.write({"identification_id": False, "ssnid": "20.30123456.3"})
+            self.assertEqual(employee._l10n_ar_cuil(), "20301234563")
+            employee.write({"identification_id": "20-30123456-3", "ssnid": False})
         with self.subTest("without the CBU the file is not generated"):
             with self.assertRaises(UserError):
                 wizard.action_generate()
@@ -377,8 +398,9 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             for row in filter(None, rows):
                 lengths.setdefault(row[:2], set()).add(len(row))
             self.assertEqual(lengths, {"01": {35}, "02": {115}, "03": {51}, "04": {370}})
-        with self.subTest("record 02: the sanitized CBU"):
+        with self.subTest("record 02: the CUIL digits and the sanitized CBU"):
             record_02 = next(row for row in rows if row.startswith("02"))
+            self.assertEqual(record_02[2:13], "20301234563")
             self.assertEqual(record_02[73:95], "2850590940090418135201")
         concepts = {row[13:23].strip(): row for row in rows if row.startswith("03")}
         basic_code = "sue2" if self.date_to.month > 6 else "sue1"

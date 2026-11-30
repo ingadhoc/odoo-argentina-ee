@@ -79,12 +79,12 @@ class HrPayslip(models.Model):
     def _l10n_ar_compute_situations(self):
         """Return (situation, start day) for each change in the period.
 
-        Each day takes the employee history; a work entry whose type has an employment status replaces it.
+        Each day takes the employee history, or active when the history has nothing for it; a work entry whose
+        type has an employment status replaces it.
         """
         self.ensure_one()
         employee = self.employee_id.sudo()
-        if not employee.l10n_ar_situation_ids:
-            return []
+        active = self.env.ref("l10n_ar_hr_payroll_base.afip_code_situation_8")
         # Payroll users may lack Time Off rights; the status must come out anyway.
         work_entries = (
             self.env["hr.work.entry"]
@@ -106,7 +106,7 @@ class HrPayslip(models.Model):
         situations = []
         day = self.date_from
         while day <= self.date_to:
-            situation = by_day.get(day) or employee._l10n_ar_situation_at(day)
+            situation = by_day.get(day) or employee._l10n_ar_situation_at(day) or active
             if situation and (not situations or situations[-1][0] != situation):
                 situations.append((situation, day.day))
             day += timedelta(days=1)

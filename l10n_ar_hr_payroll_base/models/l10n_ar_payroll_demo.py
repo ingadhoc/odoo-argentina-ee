@@ -82,7 +82,7 @@ class L10nArPayrollDemo(models.AbstractModel):
                 "work_email": "colaborador.adhoc@example.com",
                 "job_title": "Analista administrativo",
                 "tz": TZ,
-                "ssnid": "20301234563",
+                "identification_id": "20-30123456-3",
                 "l10n_ar_file_number": "0001",
                 "l10n_ar_seniority_date": date(2024, 3, 1),
                 "l10n_ar_condition_id": afip("1", "Servicios Comunes"),

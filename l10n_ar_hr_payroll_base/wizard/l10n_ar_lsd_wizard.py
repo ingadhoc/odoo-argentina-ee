@@ -100,7 +100,7 @@ class L10nArLsdWizard(models.TransientModel):
             )
 
     def _get_employee_rows(self, employee, slips, payment_date):
-        cuil = (employee.ssnid or "").replace("-", "")
+        cuil = employee._l10n_ar_cuil()
         if len(cuil) != 11:
             raise UserError(self.env._("The CUIL (11 digits) of %s is missing.", employee.name))
         job = (employee.job_title or employee.job_id.name or "")[:50]
