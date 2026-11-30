@@ -40,6 +40,14 @@ class L10n_ArSaltaReportHandler(models.AbstractModel):
         """Returns Salta F912 txt content"""
         move_lines = self._salta_get_txt_lines(options)
         validate_document_numbers(move_lines)
+        invalid = move_lines.filtered(lambda line: not line.partner_id.l10n_ar_vat)
+        if invalid:
+            raise UserError(
+                _("The following documents have a contact without a valid CUIT:\n%s")
+                % "\n".join(
+                    f"- {line.move_id.name}: {line.partner_id.display_name or _('no contact')}" for line in invalid
+                )
+            )
         return "".join(self._get_salta_perc_txt_content(move_lines)).encode("ISO-8859-1", "ignore")
 
     def _salta_get_txt_lines(self, options):
