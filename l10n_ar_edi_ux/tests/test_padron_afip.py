@@ -117,3 +117,14 @@ class PadronAfipTest(common.TransactionCase):
                         self.assertNotEqual(None, value, "El response que evaluaste tiene datos None")
             else:
                 self.assertNotEqual(None, value, "El response que evaluaste tiene datos None")
+
+    def test_denominacion_from_padron(self):
+        partner = self.env["res.partner"]
+        person = {"apellido": "MORELATO", "nombre": "EUGENIO", "razonSocial": "", "esSucesion": "NO"}
+        self.assertEqual(partner._get_denominacion_from_padron(person), "MORELATO, EUGENIO")
+        self.assertEqual(
+            partner._get_denominacion_from_padron(dict(person, esSucesion="SI")),
+            "SUCESION DE MORELATO EUGENIO",
+        )
+        company = {"apellido": "", "nombre": "", "razonSocial": "GRANGY 'S S.A.", "esSucesion": ""}
+        self.assertEqual(partner._get_denominacion_from_padron(company), "GRANGY 'S S.A.")
