@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.zeep.helpers import serialize_object
 
@@ -105,6 +105,15 @@ class ResPartner(models.Model):
                     cleaned[key] = type_replace if value is None else value
             return cleaned
 
+    @api.model
+    def _get_denominacion_from_padron(self, data):
+        if data.get("razonSocial"):
+            return data["razonSocial"]
+        apellido, nombre = data.get("apellido", ""), data.get("nombre", "")
+        if (data.get("esSucesion") or "").upper() == "SI":
+            return " ".join(["SUCESION DE", apellido, nombre]).strip()
+        return ", ".join([apellido, nombre])
+
     def get_data_from_padron_afip(self):  # noqa: C901
         self.ensure_one()
         vat = self.ensure_vat()
@@ -161,7 +170,7 @@ class ResPartner(models.Model):
         if not data:
             raise UserError(error_msg % (self.name, vat, res))
 
-        denominacion = data.get("razonSocial", "") or ", ".join([data.get("apellido", ""), data.get("nombre", "")])
+        denominacion = self._get_denominacion_from_padron(data)
         if not denominacion or denominacion == ", ":
             raise UserError(error_msg % (self.name, vat, "La afip no devolvió nombre"))
 
