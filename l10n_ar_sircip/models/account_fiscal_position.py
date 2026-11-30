@@ -133,13 +133,16 @@ class AccountFiscalPosition(models.Model):
             if perceptions and sircip_line and not perceptions.filtered(lambda x: x._l10n_ar_is_sircip()):
                 sircip_line.copy({"fiscal_position_id": rec.id})
 
-    def _l10n_ar_perception_tax_groups(self):
+    def _l10n_ar_perception_tax_groups(self, exclude_jurisdictions=()):
         # EXTEND l10n_ar_tax
         """With the SIRCIP line, the provincial perception of digit 4 may come from the contact (see
         ``_sircip_get_taxes``): recompute every provincial perception group, so it goes away if the delivery changes."""
-        groups = super()._l10n_ar_perception_tax_groups()
+        groups = super()._l10n_ar_perception_tax_groups(exclude_jurisdictions=exclude_jurisdictions)
         if self.l10n_ar_tax_ids.filtered(lambda x: x.tax_type == "perception" and x._l10n_ar_is_sircip()):
-            groups |= self._l10n_ar_sircip_provincial_taxes().tax_group_id
+            provincial_taxes = self._l10n_ar_sircip_provincial_taxes().filtered(
+                lambda x: x.l10n_ar_state_id.jurisdiction_code not in exclude_jurisdictions
+            )
+            groups |= provincial_taxes.tax_group_id
         return groups
 
     def _l10n_ar_sircip_provincial_taxes(self, state=None):
