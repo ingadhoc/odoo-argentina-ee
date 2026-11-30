@@ -984,6 +984,12 @@ msgstr ""
 
 #. module: l10n_ar_account_reports
 #. odoo-python
+#: code:addons/l10n_ar_account_reports/models/salta_report.py:0
+msgid "no contact"
+msgstr "sin contacto"
+
+#. module: l10n_ar_account_reports
+#. odoo-python
 #: code:addons/l10n_ar_account_reports/wizard/inflation_adjustment.py:0
 msgid "No journal entries to adjust were found for the selected period."
 msgstr ""
@@ -1424,6 +1430,13 @@ msgid ""
 msgstr ""
 "El tipo de identificación «%(identification_type)s» no tiene asignado ningún "
 "código ARCA."
+
+#. module: l10n_ar_account_reports
+#. odoo-python
+#: code:addons/l10n_ar_account_reports/models/salta_report.py:0
+msgid "The following documents have a contact without a valid CUIT:\n%s"
+msgstr ""
+"Los siguientes comprobantes tienen un contacto sin CUIT válido:\n%s"
 
 #. module: l10n_ar_account_reports
 #. odoo-python
