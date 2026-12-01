@@ -8,6 +8,18 @@ from odoo.tools import ustr
 #########
 
 
+# SIRTAC and SIRCIP suffered taxes have no state: they are found by their tax group name.
+SIRTAC_SIRCIP_DOMAIN = [
+    "&",
+    "&",
+    ("tax_line_id.l10n_ar_state_id", "=", False),
+    ("tax_line_id.country_code", "=", "AR"),
+    "|",
+    ("tax_line_id.tax_group_id.name", "ilike", "Sirtac"),
+    ("tax_line_id.tax_group_id.name", "ilike", "Sircip"),
+]
+
+
 def format_amount(amount, padding=15, decimals=2, sep=""):
     if amount < 0:
         template = "-{:0>%dd}" % (padding - 1 - len(sep))

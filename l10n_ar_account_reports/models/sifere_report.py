@@ -6,7 +6,13 @@ from odoo import _, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.float_utils import float_round
 
-from .helpers import format_amount, get_pos_and_number, get_standard_lines_domain, validate_document_numbers
+from .helpers import (
+    SIRTAC_SIRCIP_DOMAIN,
+    format_amount,
+    get_pos_and_number,
+    get_standard_lines_domain,
+    validate_document_numbers,
+)
 
 
 class L10n_ArSifereReportHandler(models.AbstractModel):
@@ -82,7 +88,9 @@ class L10n_ArSifereReportHandler(models.AbstractModel):
                 )
             )
         domain = [
+            "|",
             ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"),
+            *SIRTAC_SIRCIP_DOMAIN,
         ] + get_standard_lines_domain(self.env["account.report"].get_report_company_ids(options), options)
 
         if file_type == "ret":
@@ -131,6 +139,7 @@ class L10n_ArSifereReportHandler(models.AbstractModel):
             line.partner_id.ensure_vat()
 
             tax = line._get_settlement_tax()
+            # SIRTAC and SIRCIP taxes have no state and go with jurisdiction code 000
             content = tax.l10n_ar_state_id.jurisdiction_code or "000"
             content += line.partner_id.l10n_ar_formatted_vat
             content += fields.Date.from_string(line.date).strftime("%d/%m/%Y")
