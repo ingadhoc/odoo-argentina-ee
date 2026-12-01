@@ -134,6 +134,18 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             )
         validate_document_numbers(move_lines)
 
+        if moves_without_identification := move_lines.filtered(
+            lambda x: not x.partner_id.l10n_ar_afip_code
+            or not 0 < len(self._tucuman_document_number(x.partner_id)) <= 11
+        ):
+            raise UserError(
+                _(
+                    "Some documents have a contact without an identification ARCA code, without an "
+                    "identification number, or with one longer than the 11 digits the file takes:\n %s"
+                )
+                % (", ".join(moves_without_identification.mapped("move_id.name")))
+            )
+
         move_lines_with_five_digits_pos = move_lines.filtered(
             lambda x: x.move_id._l10n_ar_get_document_number_parts(
                 x.move_id.l10n_latam_document_number, x.l10n_latam_document_type_id.code
@@ -149,6 +161,21 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
                 % (", ".join(move_lines_with_five_digits_pos.mapped("move_id.name")))
             )
 
+    @api.model
+    def _tucuman_document_number(self, partner):
+        """The digits of the identifier the partner is identified with, as the file takes them."""
+        return re.sub(r"\D", "", partner.l10n_ar_afip_id_value or "")
+
+    @api.model
+    def _tucuman_partner_identification(self, partner):
+        """Fields 2 (TIPODOC, 2) and 3 (DOCUMENTO, 11), both fixed-width.
+
+        Until 19 the number came from ``l10n_ar_vat``, which only ever gave the 11-digit CUIT.
+        Since 20 the preferred identifier can be a shorter one (DNI, CUIL), so both fields are
+        padded: without that the rest of the record shifts and the file is wrong with no error.
+        """
+        return partner.l10n_ar_afip_code.zfill(2) + self._tucuman_document_number(partner).zfill(11)
+
     def _get_tucuman_datos_txt_file(self, move_lines):
         """Genera el contenido del archivo DATOS.txt para Tucumán."""
         lines = []
@@ -157,11 +184,8 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             is_perception = line.move_id.is_invoice()
             # 1, FECHA, longitud: 8. Formato AAAAMMDD
             content += fields.Date.from_string(line.date).strftime("%Y%m%d")
-            # 2, TIPODOC, longitud: 2
-            content += line.partner_id.l10n_ar_afip_code
-            # 3, DOCUMENTO, longitud: 11
-            # Sanitized, as 19 did: l10n_ar_vat came compacted and l10n_ar_afip_id_value does not.
-            content += re.sub(r"\D", "", line.partner_id.l10n_ar_afip_id_value or "")
+            # 2, TIPODOC, longitud: 2 y 3, DOCUMENTO, longitud: 11
+            content += self._tucuman_partner_identification(line.partner_id)
             # 4, TIPO COMP, longitud: 2
             # 99 para retenciones por el ejemplo que pasó en el archivo adjunto el cliente en la tarea 38200
             content += line.move_id.l10n_latam_document_type_id.code.zfill(2) if is_perception else "99"
@@ -196,11 +220,8 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             is_perception = line.move_id.is_invoice()
             # 1, FECHA, longitud: 8. Formato AAAAMMDD
             content += fields.Date.from_string(line.date).strftime("%Y%m%d")
-            # 2, TIPODOC, longitud: 2
-            content += line.partner_id.l10n_ar_afip_code
-            # 3, DOCUMENTO, longitud: 11
-            # Sanitized, as 19 did: l10n_ar_vat came compacted and l10n_ar_afip_id_value does not.
-            content += re.sub(r"\D", "", line.partner_id.l10n_ar_afip_id_value or "")
+            # 2, TIPODOC, longitud: 2 y 3, DOCUMENTO, longitud: 11
+            content += self._tucuman_partner_identification(line.partner_id)
             # 4, TIPO COMP, longitud: 2
             # 99 para retenciones por el ejemplo que pasó en el archivo adjunto el cliente en la tarea 38200
             content += line.move_id.l10n_latam_document_type_id.code.zfill(2) if is_perception else "99"
