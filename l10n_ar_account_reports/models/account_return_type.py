@@ -293,7 +293,12 @@ class AccountReturnType(models.Model):
                 *SIRTAC_SIRCIP_DOMAIN,
                 "|",
                 ("tax_line_id.type_tax_use", "=", "purchase"),
+                "&",
                 ("tax_line_id.l10n_ar_withholding_payment_type", "=", "customer"),
+                # Stateless withholdings only come from SIRTAC: SIRCIP has perceptions only
+                "|",
+                ("tax_line_id.l10n_ar_state_id", "!=", False),
+                ("tax_line_id.tax_group_id.name", "ilike", "Sirtac"),
             ]
         if external_id == "l10n_ar_account_reports.ar_sircar_iibb_return_type":
             return [
