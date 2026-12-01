@@ -94,7 +94,13 @@ class L10n_ArSifereReportHandler(models.AbstractModel):
         ] + get_standard_lines_domain(self.env["account.report"].get_report_company_ids(options), options)
 
         if file_type == "ret":
-            domain += [("tax_line_id.l10n_ar_withholding_payment_type", "=", "customer")]
+            domain += [
+                ("tax_line_id.l10n_ar_withholding_payment_type", "=", "customer"),
+                # Stateless withholdings only come from SIRTAC: SIRCIP has perceptions only
+                "|",
+                ("tax_line_id.l10n_ar_state_id", "!=", False),
+                ("tax_line_id.tax_group_id.name", "ilike", "Sirtac"),
+            ]
         elif file_type == "perc":
             domain += [
                 ("tax_line_id.type_tax_use", "=", "purchase"),
