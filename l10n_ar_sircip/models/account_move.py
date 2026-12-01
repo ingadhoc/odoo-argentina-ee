@@ -13,6 +13,7 @@ class AccountMove(models.Model):
         self.ensure_one()
         return self.with_context(l10n_ar_delivery_partner_id=self.partner_shipping_id.id)
 
+    @api.onchange("invoice_date", "commercial_partner_id")
     def _l10n_ar_recompute_fiscal_position_taxes(self):
         # EXTEND l10n_ar_tax
         for move in self:
