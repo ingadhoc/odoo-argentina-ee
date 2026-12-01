@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- The payslip has no page header, so it needs no top margin for one -->
+    <record id="paperformat_payslip_ar" model="report.paperformat">
+        <field name="name">Payslip (AR)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
     <record id="action_report_payslip_ar" model="ir.actions.report">
         <field name="name">Payslip (AR)</field>
         <field name="model">hr.payslip</field>
@@ -9,6 +22,7 @@
         <field name="print_report_name">'Payslip - %s - %s' % (object.employee_id.name, object.date_to.strftime('%m-%Y'))</field>
         <field name="binding_model_id" ref="hr_payroll.model_hr_payslip"/>
         <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_payslip_ar"/>
     </record>
 
     <!-- Concept rows: code, detail, units and amount -->
@@ -40,7 +54,7 @@
                     <t t-set="deductions" t-value="abs(o._l10n_ar_total(['DED']))"/>
                     <t t-set="employer" t-value="o._l10n_ar_total(['COMP'])"/>
                     <div class="page" style="font-size: 11px;">
-                        <div class="row mb-2">
+                        <div class="row pb-2 mb-3 border-bottom">
                             <div class="col-2">
                                 <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 60px;"/>
                             </div>
@@ -82,26 +96,6 @@
                             <tr>
                                 <td colspan="3"><span t-out="run.l10n_ar_payment_date" t-options="{'widget': 'date'}"/></td>
                                 <td colspan="3" t-out="employee.l10n_ar_health_insurance_id.name"/>
-                            </tr>
-                        </table>
-
-                        <table class="table table-sm mb-1">
-                            <thead>
-                                <tr class="table-secondary fw-bold">
-                                    <td colspan="3">Total Employer Cost</td>
-                                    <td class="text-end"><span t-out="rem + norem + employer" t-options="currency"/></td>
-                                </tr>
-                                <tr class="fw-bold">
-                                    <td class="text-end">Code</td><td>Detail</td><td class="text-end">Units</td>
-                                    <td class="text-end">Amount</td>
-                                </tr>
-                            </thead>
-                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines">
-                                <t t-set="lines" t-value="o._l10n_ar_lines(['COMP'])"/>
-                            </t>
-                            <tr class="fw-bold border-top">
-                                <td colspan="3">Employer Contributions Subtotal</td>
-                                <td class="text-end"><span t-out="employer" t-options="currency"/></td>
                             </tr>
                         </table>
 
@@ -150,30 +144,28 @@
 
                         <t t-set="composition" t-value="o._l10n_ar_salary_composition()"/>
                         <t t-set="chart" t-value="o._l10n_ar_employer_cost_chart()"/>
+                        <table class="table table-sm mb-1">
+                            <thead>
+                                <tr class="table-secondary fw-bold">
+                                    <td colspan="3">Total Employer Cost</td>
+                                    <td class="text-end"><span t-out="rem + norem + employer" t-options="currency"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td class="text-end">Code</td><td>Detail</td><td class="text-end">Units</td>
+                                    <td class="text-end">Amount</td>
+                                </tr>
+                            </thead>
+                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines">
+                                <t t-set="lines" t-value="o._l10n_ar_lines(['COMP'])"/>
+                            </t>
+                            <tr class="fw-bold border-top">
+                                <td colspan="3">Employer Contributions Subtotal</td>
+                                <td class="text-end"><span t-out="employer" t-options="currency"/></td>
+                            </tr>
+                        </table>
+
                         <table class="table table-sm table-bordered mb-1">
                             <tr class="table-secondary fw-bold"><td colspan="3">Salary Breakdown Detail</td></tr>
-                            <tr>
-                                <td>
-                                    <div class="fw-bold">Total Union Cost</div>
-                                    <div><span t-out="composition['union']['total']" t-options="currency"/></div>
-                                    <div>Employer: <span t-out="composition['union']['employer']" t-options="currency"/></div>
-                                    <div>Employee: <span t-out="composition['union']['employee']" t-options="currency"/></div>
-                                </td>
-                                <td>
-                                    <div class="fw-bold">Total INSSJP Cost</div>
-                                    <div><span t-out="composition['inssjp']['total']" t-options="currency"/></div>
-                                    <div>Employee: <span t-out="composition['inssjp']['employee']" t-options="currency"/></div>
-                                    <div>Employer: <span t-out="composition['inssjp']['employer']" t-options="currency"/></div>
-                                </td>
-                                <td rowspan="3" class="text-center align-middle">
-                                    <div class="fw-bold">Total Employer Cost</div>
-                                    <t t-out="chart['svg']"/>
-                                    <div t-foreach="chart['segments']" t-as="seg" class="text-start" style="font-size: 9px;">
-                                        <span t-attf-style="display: inline-block; width: 8px; height: 8px; background-color: #{seg['color']};"/>
-                                        <t t-out="seg['name']"/> <t t-out="seg['pct']"/>%
-                                    </div>
-                                </td>
-                            </tr>
                             <tr>
                                 <td>
                                     <div class="fw-bold">Total Social Security</div>
@@ -182,9 +174,18 @@
                                     <div>Employee: <span t-out="composition['social_security']['employee']" t-options="currency"/></div>
                                 </td>
                                 <td>
-                                    <div class="fw-bold">Total ART Cost</div>
-                                    <div><span t-out="composition['art']['total']" t-options="currency"/></div>
-                                    <div>Employer: <span t-out="composition['art']['employer']" t-options="currency"/></div>
+                                    <div class="fw-bold">Total INSSJP Cost</div>
+                                    <div><span t-out="composition['inssjp']['total']" t-options="currency"/></div>
+                                    <div>Employer: <span t-out="composition['inssjp']['employer']" t-options="currency"/></div>
+                                    <div>Employee: <span t-out="composition['inssjp']['employee']" t-options="currency"/></div>
+                                </td>
+                                <td rowspan="3" class="text-center align-middle">
+                                    <div class="fw-bold">Employer Cost Breakdown</div>
+                                    <t t-out="chart['svg']"/>
+                                    <div t-foreach="chart['segments']" t-as="seg" class="text-start" style="font-size: 9px;">
+                                        <span t-attf-style="display: inline-block; width: 8px; height: 8px; background-color: #{seg['color']};"/>
+                                        <t t-out="seg['name']"/> <t t-out="seg['pct']"/>%
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
@@ -195,6 +196,13 @@
                                     <div>Employee: <span t-out="composition['health']['employee']" t-options="currency"/></div>
                                 </td>
                                 <td>
+                                    <div class="fw-bold">Total ART Cost</div>
+                                    <div><span t-out="composition['art']['total']" t-options="currency"/></div>
+                                    <div>Employer: <span t-out="composition['art']['employer']" t-options="currency"/></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
                                     <div class="fw-bold">Total Life Insurance Cost</div>
                                     <div><span t-out="composition['life']['total']" t-options="currency"/></div>
                                     <div>Employer: <span t-out="composition['life']['employer']" t-options="currency"/></div>

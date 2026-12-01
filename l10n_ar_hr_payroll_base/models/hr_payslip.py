@@ -9,7 +9,6 @@ from odoo.exceptions import ValidationError
 
 # Payslip salary breakdown: (employer rule codes, employee rule codes) per destination.
 SALARY_COMPOSITION = {
-    "union": ((), ()),
     "social_security": (("CJUB", "CFNE", "CFAM"), ("JUB",)),
     "health": (("COS", "CANSSAL"), ("OS",)),
     "inssjp": (("CLEY19032",), ("LEY19032",)),
@@ -154,7 +153,6 @@ class HrPayslip(models.Model):
         labels = {
             "gross": self.env._("Taxable salary"),
             "social_security": self.env._("Social security"),
-            "union": self.env._("Union cost"),
             "health": self.env._("Health insurance"),
             "inssjp": self.env._("PAMI"),
             "art": self.env._("ART"),

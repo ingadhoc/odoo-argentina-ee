@@ -352,7 +352,7 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
         )
         run = self._create_run(self.employee)
         slip = run.slip_ids
-        self._write_concepts(slip)
+        self._write_concepts(slip, {**CONCEPTS, "REDONDEO": (0.34, 0, False)})
         slip.action_payslip_done()
         wizard = self.env["l10n_ar.lsd.wizard"].create({"run_ids": [Command.set(run.ids)]})
 
@@ -418,7 +418,19 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
         record_04 = next(row for row in rows if row.startswith("04"))
         with self.subTest("record 04: the capped base goes to the capped bases, the remuneration to the rest"):
             self.assertEqual(record_04.count(f"{90000000:015d}"), 3)
-            self.assertEqual(record_04.count(f"{103333333:015d}"), 6)
+            self.assertEqual(record_04.count(f"{103333333:015d}"), 5)
+        with self.subTest("record 04: the total remuneration adds the non-remunerative concepts"):
+            self.assertEqual(record_04.count(f"{103333367:015d}"), 1)
+        with self.subTest("record 03: concepts with the same LSD code go net in one record"):
+            netted_rules = slip.line_ids.filtered(lambda l: l.code in ("REDONDEO", "DEDUCTION")).salary_rule_id
+            netted_rules.l10n_ar_lsd_code = "varios"
+            wizard.action_generate()
+            netted = [
+                row
+                for row in b64decode(wizard.lsd_file).decode("latin-1").split("\r\n")
+                if row.startswith("03") and row[13:23].strip() == "varios"
+            ]
+            self.assertEqual([row[29:45] for row in netted], [f"{999966:015d}D"])
         with self.subTest("payslips of different months are not mixed in one file"):
             other = slip.copy(
                 {
