@@ -48,8 +48,17 @@ TXT_FILES = [
         3,
         0,
     ),  # noqa: E501
-    ("sifere", "sifere_ret_txt", ["sifere_withholdings_line"], None, 1, 0),
-    ("sifere", "sifere_perc_txt", ["sifere_perceptions_line"], None, 1, 0),
+    # SIFERE también informa las sufridas de SIRTAC y SIRCIP, que no tienen
+    # jurisdicción y van en líneas propias.
+    ("sifere", "sifere_ret_txt", ["sifere_withholdings_line", "sifere_sirtac_withholdings_line"], None, 2, 0),
+    (
+        "sifere",
+        "sifere_perc_txt",
+        ["sifere_perceptions_line", "sifere_sirtac_perceptions_line", "sifere_sircip_perceptions_line"],
+        None,
+        3,
+        0,
+    ),
     # Los despachos de importación no se importan en el aplicativo: el archivo
     # es un aviso para cargarlos a mano y arranca con un renglón de texto.
     ("sifere", "sifere_despachos_txt", ["sifere_despachos_line"], None, 1, 1),
@@ -121,6 +130,13 @@ class TestTxtLineCount(TestL10nArAccountReportsCommon):
             move_type="out_invoice",
             price_unit=100000.0,
         )
+        # SIRTAC y SIRCIP: sufridas sin jurisdicción, se reconocen por el grupo
+        # de impuestos.
+        cls._create_invoice(cls.perception_sirtac_suffered, "2035-01-21", move_type="in_invoice")
+        cls._create_invoice(cls.perception_sircip_suffered, "2035-01-22", move_type="in_invoice")
+        cls._create_payment_with_withholdings(
+            cls.withholding_sirtac_suffered, "2035-01-23", move_type="out_invoice", price_unit=100000.0
+        )
         # Despacho de importación: SIFERE lo separa del resto de las sufridas.
         cls._create_invoice(
             cls.perception_suffered_taxes["S"],
@@ -190,6 +206,16 @@ class TestTxtLineCount(TestL10nArAccountReportsCommon):
                     % (method_name, len(move_lines), len(records) - header, "\n".join(r[:80] for r in records)),
                 )
                 self.assert_latin1_safe(records, method_name)
+
+    def test_sirtac_y_sircip_van_sin_jurisdiccion_en_sifere(self):
+        """Sin provincia no hay código de jurisdicción: SIFERE las recibe con 000."""
+        report = self.env.ref("l10n_ar_account_reports.l10n_ar_sifere_report")
+        options = self._report_options(report, DATE_FROM, DATE_TO)
+        handler = self.env["l10n_ar.sifere.report.handler"]
+        records = self._txt_records(handler.sifere_ret_txt(options)["file_content"]) + self._txt_records(
+            handler.sifere_perc_txt(options)["file_content"]
+        )
+        self.assertEqual(len([record for record in records if record.startswith("000")]), 3, "\n".join(records))
 
     def test_ningun_archivo_se_genera_con_asientos_no_publicados(self):
         """Un archivo con retenciones en borrador se presenta al organismo con
