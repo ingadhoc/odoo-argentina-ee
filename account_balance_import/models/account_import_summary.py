@@ -21,6 +21,7 @@ class AccountImportSummary(models.TransientModel):
 
     def action_open_fiscal_year_setup(self):
         """Open the fiscal year setup wizard with the current company in context."""
+        self.env["account.financial.year.op"].check_access("create")
         new_wizard = self.env["account.financial.year.op"].sudo().create({"company_id": self.env.company.id})
 
         return new_wizard.with_context(dialog_size="medium")._get_records_action(
