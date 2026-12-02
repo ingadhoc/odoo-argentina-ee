@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 13:44+0000\n"
-"PO-Revision-Date: 2026-11-26 13:44+0000\n"
+"POT-Creation-Date: 2026-12-02 13:26+0000\n"
+"PO-Revision-Date: 2026-12-02 13:26+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -105,6 +105,8 @@ msgid ""
 "\n"
 "* MISIONES: https://atmisiones.gob.ar/agentes-de-retencion-y-percepcion/ (ingresar en \"https://atmisiones.gob.ar/\", abajo a la derecha hacer click en \"Guías y Manuales de Usuario\" luego en \"Manuales de Usuarios\" finalmente en \"Agentes Ret/Percep\") --> hacer click en \"AG IIBB -Instructivo del Formato Archivo carga DDJJ Retenciones desde 01-06-2023\" y \"AG IIBB -Instructivo del Formato Archivo carga DDJJ Percepción desde 01-06-2023\".\n"
 "            Correo DGR: mesadeayuda@tsgroup.com.ar\n"
+"\n"
+"* SALTA: especificación en doc/Salta/Informacion General SIPOT.pdf (aplicativo SIPOT 3.3 de la Dirección General de Rentas de Salta), en la página 18, bajo el título \"Formulario F912 ó F906 Declaración Jurada Informativa Mensual Agente de Percepción Actividades Económicas\". Se implementó solo el TXT de percepciones (F912), con registros de 140 caracteres. No incluye retenciones (F914). Los comprobantes que no son factura, nota de crédito ni nota de débito A, B o C se informan como OTRO.\n"
 "\n"
 "* SIRCAR: especificación en /doc/sircar\n"
 "\n"
@@ -623,6 +625,18 @@ msgid ""
 msgstr ""
 
 #. module: l10n_ar_account_reports
+#. odoo-python
+#: code:addons/l10n_ar_account_reports/models/account_return.py:0
+msgid "Configure accounts"
+msgstr ""
+
+#. module: l10n_ar_account_reports
+#. odoo-python
+#: code:addons/l10n_ar_account_reports/models/account_return.py:0
+msgid "Configure the return type"
+msgstr ""
+
+#. module: l10n_ar_account_reports
 #: model_terms:ir.ui.view,arch_db:l10n_ar_account_reports.inflation_adjustment_form
 msgid "Confirm"
 msgstr ""
@@ -1046,12 +1060,6 @@ msgstr ""
 
 #. module: l10n_ar_account_reports
 #. odoo-python
-#: code:addons/l10n_ar_account_reports/models/salta_report.py:0
-msgid "no contact"
-msgstr ""
-
-#. module: l10n_ar_account_reports
-#. odoo-python
 #: code:addons/l10n_ar_account_reports/wizard/inflation_adjustment.py:0
 msgid "No journal entries to adjust were found for the selected period."
 msgstr ""
@@ -1153,6 +1161,12 @@ msgstr ""
 #. module: l10n_ar_account_reports
 #: model:ir.model.fields,field_description:l10n_ar_account_reports.field_account_return_type__payment_partner_id
 msgid "Payment Partner"
+msgstr ""
+
+#. module: l10n_ar_account_reports
+#. odoo-python
+#: code:addons/l10n_ar_account_reports/models/account_return.py:0
+msgid "Payment partner"
 msgstr ""
 
 #. module: l10n_ar_account_reports
@@ -1271,6 +1285,12 @@ msgstr ""
 #. module: l10n_ar_account_reports
 #. odoo-python
 #: code:addons/l10n_ar_account_reports/models/account_return.py:0
+msgid "Return type"
+msgstr ""
+
+#. module: l10n_ar_account_reports
+#. odoo-python
+#: code:addons/l10n_ar_account_reports/models/account_return.py:0
 msgid ""
 "Review and process third-party checks with deferred payment dates pending at"
 " period close."
@@ -1380,7 +1400,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar_account_reports/models/tucuman_report.py:0
 msgid ""
-"Some documents have a contact without an identification ARCA code, without an identification number, or with one longer than the 11 digits the file takes:\n"
+"Some documents have a contact without an identification ARCA code, or with an identification number that does not fit the file: it takes at most 11 digits, and no letters:\n"
 " %s"
 msgstr ""
 
@@ -1460,7 +1480,9 @@ msgstr ""
 #. module: l10n_ar_account_reports
 #. odoo-python
 #: code:addons/l10n_ar_account_reports/models/salta_report.py:0
-msgid "The following documents have a contact without a valid CUIT:\n%s"
+msgid ""
+"The following documents have a contact without a valid CUIT:\n"
+"%s"
 msgstr ""
 
 #. module: l10n_ar_account_reports
@@ -1489,8 +1511,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar_account_reports/models/sicore_report.py:0
 msgid ""
-"The partner \"%(partner_name)s\" (id %(partner_id)s) does not have the vat "
-"set."
+"The partner \"%(partner_name)s\" (id %(partner_id)s) has no identification "
+"number set."
 msgstr ""
 
 #. module: l10n_ar_account_reports
@@ -1706,6 +1728,12 @@ msgstr ""
 msgid ""
 "You must set the IIBB registration type for partner \"%(partner_name)s\" "
 "(id: %(partner_id)s)"
+msgstr ""
+
+#. module: l10n_ar_account_reports
+#. odoo-python
+#: code:addons/l10n_ar_account_reports/models/salta_report.py:0
+msgid "no contact"
 msgstr ""
 
 #. module: l10n_ar_account_reports
