@@ -1,5 +1,6 @@
 from . import test_txt_line_count
 from . import test_sicore_txt
+from . import test_sifere_txt
 from . import test_txt_field_format
 from . import test_open_bugs
 from . import test_inflation_adjustment
