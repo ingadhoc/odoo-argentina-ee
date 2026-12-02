@@ -1061,8 +1061,9 @@ class AccountJournal(models.Model):
             if payment:
                 # el numero de la retencion
                 pos, number = get_pos_and_number(line.withholding_id.name)
-                content += '{:>04s}'.format(pos)
-                content += '{:>016s}'.format(number)
+                # fixed width: 4 digits for the pos and 16 for the number
+                content += '{:>04s}'.format(pos[-4:])
+                content += '{:>016s}'.format(number[-16:])
             else:
                 document_parts = move._l10n_ar_get_document_number_parts(
                     move.l10n_latam_document_number, move.l10n_latam_document_type_id.code)
