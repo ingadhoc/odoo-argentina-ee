@@ -134,18 +134,6 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             )
         validate_document_numbers(move_lines)
 
-        if moves_without_identification := move_lines.filtered(
-            lambda x: not x.partner_id.l10n_ar_afip_code
-            or not 0 < len(self._tucuman_document_number(x.partner_id)) <= 11
-        ):
-            raise UserError(
-                _(
-                    "Some documents have a contact without an identification ARCA code, without an "
-                    "identification number, or with one longer than the 11 digits the file takes:\n %s"
-                )
-                % (", ".join(moves_without_identification.mapped("move_id.name")))
-            )
-
         move_lines_with_five_digits_pos = move_lines.filtered(
             lambda x: x.move_id._l10n_ar_get_document_number_parts(
                 x.move_id.l10n_latam_document_number, x.l10n_latam_document_type_id.code
@@ -167,6 +155,22 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
         return re.sub(r"\D", "", partner.l10n_ar_afip_id_value or "")
 
     @api.model
+    def _tucuman_validate_identification(self, move_lines):
+        """Solo DATOS y RETPER informan la identificación del contacto, así que se valida acá y
+        no en las validaciones generales, para no bloquear NCFACT, que no la informa."""
+        if moves_without_identification := move_lines.filtered(
+            lambda x: not x.partner_id.l10n_ar_afip_code
+            or not 0 < len(self._tucuman_document_number(x.partner_id)) <= 11
+        ):
+            raise UserError(
+                _(
+                    "Some documents have a contact without an identification ARCA code, without an "
+                    "identification number, or with one longer than the 11 digits the file takes:\n %s"
+                )
+                % (", ".join(moves_without_identification.mapped("move_id.name")))
+            )
+
+    @api.model
     def _tucuman_partner_identification(self, partner):
         """Fields 2 (TIPODOC, 2) and 3 (DOCUMENTO, 11), both fixed-width.
 
@@ -178,6 +182,7 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
 
     def _get_tucuman_datos_txt_file(self, move_lines):
         """Genera el contenido del archivo DATOS.txt para Tucumán."""
+        self._tucuman_validate_identification(move_lines)
         lines = []
         for line in move_lines:
             content = ""
@@ -214,6 +219,7 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
 
     def _get_tucuman_retper_txt_file(self, move_lines):
         """Genera el contenido del archivo RETPER.txt para Tucumán."""
+        self._tucuman_validate_identification(move_lines)
         lines = []
         for line in move_lines:
             content = ""
