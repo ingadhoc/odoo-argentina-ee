@@ -151,21 +151,28 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
 
     @api.model
     def _tucuman_document_number(self, partner):
-        """The digits of the identifier the partner is identified with, as the file takes them."""
-        return re.sub(r"\D", "", partner.l10n_ar_afip_id_value or "")
+        """The identifier the partner is identified with, without its separators."""
+        return re.sub(r"[^0-9a-zA-Z]", "", partner.l10n_ar_afip_id_value or "")
 
     @api.model
     def _tucuman_validate_identification(self, move_lines):
         """Solo DATOS y RETPER informan la identificación del contacto, así que se valida acá y
-        no en las validaciones generales, para no bloquear NCFACT, que no la informa."""
-        if moves_without_identification := move_lines.filtered(
-            lambda x: not x.partner_id.l10n_ar_afip_code
-            or not 0 < len(self._tucuman_document_number(x.partner_id)) <= 11
-        ):
+        no en las validaciones generales, para no bloquear NCFACT, que no la informa.
+
+        El campo DOCUMENTO toma 11 dígitos, así que un identificador con letras (un pasaporte)
+        no entra: se rechaza acá en vez de informarlo sin ellas, que es otro número.
+        """
+
+        def is_reportable(partner):
+            number = self._tucuman_document_number(partner)
+            return partner.l10n_ar_afip_code and number.isdigit() and len(number) <= 11
+
+        if moves_without_identification := move_lines.filtered(lambda x: not is_reportable(x.partner_id)):
             raise UserError(
                 _(
-                    "Some documents have a contact without an identification ARCA code, without an "
-                    "identification number, or with one longer than the 11 digits the file takes:\n %s"
+                    "Some documents have a contact without an identification ARCA code, or with an "
+                    "identification number that does not fit the file: it takes at most 11 digits, "
+                    "and no letters:\n %s"
                 )
                 % (", ".join(moves_without_identification.mapped("move_id.name")))
             )

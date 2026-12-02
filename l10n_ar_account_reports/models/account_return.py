@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from odoo import Command, _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import RedirectWarning, UserError
 
 
 class AccountReturn(models.Model):
@@ -54,7 +54,7 @@ class AccountReturn(models.Model):
         declaración las cuentas a pagar y a cobrar del asiento de cierre: nuestro asiento no las usa.
         La contrapartida sale de ``l10n_ar_account_id`` del tipo de declaración o, si no está, de la
         cuenta a pagar o a cobrar del partner de pago, y ``_add_tax_group_closing_items`` avisa con
-        su propio error cuando falta alguna de las dos.
+        su propio error cuando falta alguna de las dos, con el botón que lleva a configurarla.
 
         En 19 la nativa era ``_ensure_tax_group_configuration_for_tax_closing``, que pedía las cuentas
         en los grupos de impuestos; en 20.0 esas cuentas se fueron de ``account.tax.group`` al tipo de
@@ -199,14 +199,18 @@ class AccountReturn(models.Model):
         if currency.is_zero(total):
             return []
 
+        # Cada aviso lleva al registro donde se corrige el dato, como en 19 lo hacía la validación
+        # propia de los grupos de impuestos: sin eso el error es un callejón sin salida.
         partner = self.type_id.payment_partner_id
         if not partner:
-            raise UserError(
-                _(
+            raise RedirectWarning(
+                message=_(
                     "The return type '%s' has no payment partner configured. "
                     "Please set a Payment Partner on the return type.",
                     self.type_id.name,
-                )
+                ),
+                action=self.type_id._get_records_action(name=_("Return type")),
+                button_text=_("Configure the return type"),
             )
 
         # Check if a specific account is configured on the return type
@@ -227,13 +231,15 @@ class AccountReturn(models.Model):
                 account = partner.with_company(self.company_id).property_account_receivable_id
 
         if not account:
-            raise UserError(
-                _(
+            raise RedirectWarning(
+                message=_(
                     "The partner '%s' has no %s account configured for company '%s'.",
                     partner.name,
                     _("payable") if total < 0 else _("receivable"),
                     self.company_id.name,
-                )
+                ),
+                action=partner.with_company(self.company_id)._get_records_action(name=_("Payment partner")),
+                button_text=_("Configure accounts"),
             )
 
         return [

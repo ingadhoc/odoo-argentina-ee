@@ -68,8 +68,8 @@ class L10n_ArSicoreReportHandler(models.AbstractModel):
     def _sicore_check_partner(self, partner):
         """Valida los datos del contacto que informa el registro SICORE.
 
-        Cada aviso redirige al registro donde se corrige el dato faltante: el
-        código ARCA está en el tipo de identificación y el CUIT en el contacto.
+        Desde 20 el tipo y el número salen del identificador con el que se identifica
+        al contacto, los dos en el contacto: cada aviso redirige ahí.
         """
         if not partner.l10n_ar_afip_code:
             raise RedirectWarning(
@@ -84,7 +84,7 @@ class L10n_ArSicoreReportHandler(models.AbstractModel):
         if not partner.l10n_ar_afip_id_value:
             raise RedirectWarning(
                 message=_(
-                    'The partner "%(partner_name)s" (id %(partner_id)s) does not have the vat set.',
+                    'The partner "%(partner_name)s" (id %(partner_id)s) has no identification number set.',
                     partner_name=partner.name,
                     partner_id=partner.id,
                 ),
