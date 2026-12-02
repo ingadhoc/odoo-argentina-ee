@@ -95,8 +95,9 @@ class AccountReturn(models.Model):
         self.ensure_one()
         # The entry is built in sudo: check here, as native does on submit, that the user reaches every branch.
         self._check_all_branches_allowed()
-        # The accounts of the closing entry are checked per company by _compute_tax_closing_entry,
-        # which this method calls below (_ensure_tax_closing_accounts_configured in account_reports).
+        # The native check of the closing accounts does not run on a simple closing return
+        # (_ensure_tax_closing_accounts_configured returns early): the counterpart is checked by
+        # _add_tax_group_closing_items, with the warning that leads to configuring it.
         closing = self.sudo()
         lines_vals = []
         tax_group_subtotal = defaultdict(float)
@@ -238,7 +239,7 @@ class AccountReturn(models.Model):
                     _("payable") if total < 0 else _("receivable"),
                     self.company_id.name,
                 ),
-                action=partner.with_company(self.company_id)._get_records_action(name=_("Payment partner")),
+                action=partner._get_records_action(name=_("Payment partner")),
                 button_text=_("Configure accounts"),
             )
 

@@ -16,7 +16,7 @@ def is_identified_with_cuit(partner):
     ``ensure_vat`` because it raises on the first partner, and they report every offending
     document at once.
     """
-    return partner.l10n_ar_afip_code == AR_CUIT_AFIP_CODE and partner.vat
+    return partner.l10n_ar_afip_code == AR_CUIT_AFIP_CODE and bool(partner.vat)
 
 
 def format_amount(amount, padding=15, decimals=2, sep=""):
