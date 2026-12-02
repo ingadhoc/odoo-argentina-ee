@@ -120,7 +120,9 @@ class AccountChartTemplate(models.AbstractModel):
                 default={
                     # dejamos sequencia mas baja para que siempre el que se duplica sea el que esta arriba
                     "sequence": 10,
-                    "amount": rate,
+                    # Since 20.0 a withholding tax carries a negative amount; with a positive one the
+                    # generic engine withholds 0 (l10n_account_withholding_tax, _onchange_is_withholding_tax).
+                    "amount": -abs(rate) if tax.is_withholding_tax else rate,
                     "active": True,
                     "name": name,
                 }
@@ -277,6 +279,11 @@ class AccountChartTemplate(models.AbstractModel):
                 ),
             ],
         }
+        # The accounting date goes in the values so account.move.create does not precompute it: all the
+        # demo entries are created in one batch, and precomputing it on a vendor bill computes the taxes
+        # of every line of the batch, reaching a customer invoice whose date is not computed yet.
+        for vals in result.values():
+            vals["date"] = vals["invoice_date"]
         return result
 
     @api.model
