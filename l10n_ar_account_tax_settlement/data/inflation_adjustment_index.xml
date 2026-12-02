@@ -819,4 +819,14 @@
         <field name="date" eval="time.strftime('2026-08-01')"/>
         <field name="value">12276.766</field>
     </record>
+
+    <record id="index_09_2026" model="inflation.adjustment.index">
+        <field name="date" eval="time.strftime('2026-09-01')"/>
+        <field name="value">12514.1508</field>
+    </record>
+
+    <record id="index_10_2026" model="inflation.adjustment.index">
+        <field name="date" eval="time.strftime('2026-10-01')"/>
+        <field name="value">12785.9321</field>
+    </record>
 </odoo>
