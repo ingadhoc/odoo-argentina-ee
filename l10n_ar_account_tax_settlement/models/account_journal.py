@@ -1127,9 +1127,18 @@ class AccountJournal(models.Model):
 
                 # el numero de la retencion
                 pos, number = get_pos_and_number(line.withholding_id.name)
+<<<<<<< 66f8ac3e65185f6e24b8866f48490f1ff0cce80f
                 # fixed width: 4 digits for the pos and 16 for the number
                 content += f"{pos[-4:]:>04s}"
                 content += f"{number[-16:]:>016s}"
+||||||| 9b799d871b02d776b8a99860b8dd5afd21495e09
+                content += '{:>04s}'.format(pos)
+                content += '{:>016s}'.format(number)
+=======
+                # fixed width: 4 digits for the pos and 16 for the number
+                content += '{:>04s}'.format(pos[-4:])
+                content += '{:>016s}'.format(number[-16:])
+>>>>>>> 80b23b300a910996acc33472bde7711132060183
             else:
                 document_parts = move._get_document_number_parts()
                 pos = document_parts["point_of_sale"]
