@@ -1746,7 +1746,7 @@ class AccountJournal(models.Model):
             # donde el importe debe ser negativo y la base debe ser menor o igual a cero.
             # Completar con ceros a la izquierda. En las notas de crédito el signo negativo
             # ocupará la primera posición a la izquierda. Formato: 99999999999.99
-            content += '%016.2f' % line.withholding_id.withholdable_base_amount
+            content += '%016.2f' % line.withholding_id.base_amount
 
             content += '\r\n'
 
