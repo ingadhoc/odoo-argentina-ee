@@ -3,6 +3,7 @@
 import re
 
 from odoo import _, api, fields, models
+from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
 from odoo.exceptions import UserError
 
 from .helpers import get_standard_lines_domain, get_tax_rate, remove_accents_and_dieresis, validate_document_numbers
@@ -151,41 +152,38 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
 
     @api.model
     def _tucuman_document_number(self, partner):
-        """The identifier the partner is identified with, without its separators."""
-        return re.sub(r"[^0-9a-zA-Z]", "", partner.l10n_ar_afip_id_value or "")
+        """The CUIT digits of the partner, which is the number the file reports."""
+        return re.sub(r"\D", "", partner.vat or "")
 
     @api.model
     def _tucuman_validate_identification(self, move_lines):
         """Solo DATOS y RETPER informan la identificación del contacto, así que se valida acá y
         no en las validaciones generales, para no bloquear NCFACT, que no la informa.
 
-        El campo DOCUMENTO toma 11 dígitos, así que un identificador con letras (un pasaporte)
-        no entra: se rechaza acá en vez de informarlo sin ellas, que es otro número.
+        Hasta 19 el número salía de ``l10n_ar_vat``, que daba el CUIT o nada: un contacto sin CUIT
+        escribía un registro corrido. Informamos el mismo dato y frenamos en vez de corromper el
+        archivo. Que el archivo pase a informar otras identificaciones (DNI, CUIL) es un cambio
+        funcional y lo decide el PO, no la migración.
         """
-
-        def is_reportable(partner):
-            number = self._tucuman_document_number(partner)
-            return partner.l10n_ar_afip_code and number.isdigit() and len(number) <= 11
-
-        if moves_without_identification := move_lines.filtered(lambda x: not is_reportable(x.partner_id)):
+        if invalid := move_lines.filtered(
+            lambda line: line.partner_id.l10n_ar_afip_code != AR_CUIT_AFIP_CODE or not line.partner_id.vat
+        ):
             raise UserError(
-                _(
-                    "Some documents have a contact without an identification ARCA code, or with an "
-                    "identification number that does not fit the file: it takes at most 11 digits, "
-                    "and no letters:\n %s"
+                _("The following documents have a contact without a valid CUIT:\n%s")
+                % "\n".join(
+                    f"- {line.move_id.name}: {line.partner_id.display_name or _('no contact')}" for line in invalid
                 )
-                % (", ".join(moves_without_identification.mapped("move_id.name")))
             )
 
     @api.model
     def _tucuman_partner_identification(self, partner):
-        """Fields 2 (TIPODOC, 2) and 3 (DOCUMENTO, 11), both fixed-width.
+        """Campos 2 (TIPODOC, 2) y 3 (DOCUMENTO, 11), los dos de ancho fijo.
 
-        Until 19 the number came from ``l10n_ar_vat``, which only ever gave the 11-digit CUIT.
-        Since 20 the preferred identifier can be a shorter one (DNI, CUIL), so both fields are
-        padded: without that the rest of the record shifts and the file is wrong with no error.
+        Hasta 19 salían de ``l10n_latam_identification_type_id.l10n_ar_afip_code`` y de
+        ``l10n_ar_vat``; en 20 esos campos no están y el mismo dato sale del identificador con el
+        que se identifica al contacto, que ``_tucuman_validate_identification`` ya acotó al CUIT.
         """
-        return partner.l10n_ar_afip_code.zfill(2) + self._tucuman_document_number(partner).zfill(11)
+        return partner.l10n_ar_afip_code + self._tucuman_document_number(partner)
 
     def _get_tucuman_datos_txt_file(self, move_lines):
         """Genera el contenido del archivo DATOS.txt para Tucumán."""
