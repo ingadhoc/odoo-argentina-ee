@@ -330,7 +330,7 @@ class AccountReturn(models.Model):
                         "res_model": "account.move",
                         "domain": move_domain,
                         "views": [
-                            [self.env.ref("account_reports.view_draft_entries_tree").id, "list"],
+                            [self.env.ref("account_reports.view_audit_check_invoices_list").id, "list"],
                             [False, "form"],
                         ],
                     }
