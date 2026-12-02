@@ -1439,6 +1439,18 @@ msgstr ""
 " %s"
 
 #. module: l10n_ar_account_reports
+#. odoo-python
+#: code:addons/l10n_ar_account_reports/models/tucuman_report.py:0
+msgid ""
+"Some documents have a contact without an identification ARCA code, without an identification number, or with one longer than the 11 digits the file takes:\n"
+" %s"
+msgstr ""
+"Algunos comprobantes tienen un contacto sin código ARCA de identificación, sin "
+"número de identificación, o con uno más largo que los 11 dígitos que admite el "
+"archivo:\n"
+" %s"
+
+#. module: l10n_ar_account_reports
 #: model:ir.model.fields,field_description:l10n_ar_account_reports.field_inflation_adjustment__start_index
 msgid "Start Index"
 msgstr "Índice Inicio"
