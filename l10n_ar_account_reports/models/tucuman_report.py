@@ -3,10 +3,15 @@
 import re
 
 from odoo import _, api, fields, models
-from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
 from odoo.exceptions import UserError
 
-from .helpers import get_standard_lines_domain, get_tax_rate, remove_accents_and_dieresis, validate_document_numbers
+from .helpers import (
+    get_standard_lines_domain,
+    get_tax_rate,
+    is_identified_with_cuit,
+    remove_accents_and_dieresis,
+    validate_document_numbers,
+)
 
 
 class L10n_ArTucumanReportHandler(models.AbstractModel):
@@ -165,9 +170,7 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
         archivo. Que el archivo pase a informar otras identificaciones (DNI, CUIL) es un cambio
         funcional y lo decide el PO, no la migración.
         """
-        if invalid := move_lines.filtered(
-            lambda line: line.partner_id.l10n_ar_afip_code != AR_CUIT_AFIP_CODE or not line.partner_id.vat
-        ):
+        if invalid := move_lines.filtered(lambda line: not is_identified_with_cuit(line.partner_id)):
             raise UserError(
                 _("The following documents have a contact without a valid CUIT:\n%s")
                 % "\n".join(

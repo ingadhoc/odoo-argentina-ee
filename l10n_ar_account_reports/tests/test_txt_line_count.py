@@ -102,7 +102,7 @@ class TestTxtLineCount(TestL10nArAccountReportsCommon):
 
         # Las seis retenciones de IIBB practicadas en el mismo pago a proveedor.
         cls._create_payment_with_withholdings(
-            cls.env["account.tax"].union(*cls.withholding_taxes.values()), "2035-01-15", price_unit=100000.0
+            cls.env["account.tax"].union(cls.withholding_taxes.values()), "2035-01-15", price_unit=100000.0
         )
         # Retenciones nacionales (IVA y ganancias), las que informa SICORE. La
         # base es grande porque ganancias tiene mínimo no sujeto a retención.

@@ -1,9 +1,22 @@
 import re
 import unicodedata
 
+from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
+
 #########
 # helpers
 #########
+
+
+def is_identified_with_cuit(partner):
+    """Whether the partner is identified with a CUIT, the only document some files take.
+
+    Same rule as ``res.partner.ensure_vat()`` (``l10n_ar/models/res_partner.py``): the ARCA code
+    of its identification is the CUIT one, and the number is set. The reports do not call
+    ``ensure_vat`` because it raises on the first partner, and they report every offending
+    document at once.
+    """
+    return partner.l10n_ar_afip_code == AR_CUIT_AFIP_CODE and partner.vat
 
 
 def format_amount(amount, padding=15, decimals=2, sep=""):

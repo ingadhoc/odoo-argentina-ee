@@ -1,10 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import _, models
-from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
 from odoo.exceptions import UserError
 
-from .helpers import get_standard_lines_domain, get_tax_rate, remove_accents_and_dieresis, validate_document_numbers
+from .helpers import (
+    get_standard_lines_domain,
+    get_tax_rate,
+    is_identified_with_cuit,
+    remove_accents_and_dieresis,
+    validate_document_numbers,
+)
 
 # Tipos de comprobante que acepta SIPOT en el F912 (pág. 18 de "Información General SIPOT").
 SALTA_DOCUMENT_TYPES = {"invoice": "FA", "debit_note": "ND", "credit_note": "NC"}
@@ -41,9 +46,7 @@ class L10n_ArSaltaReportHandler(models.AbstractModel):
         """Returns Salta F912 txt content"""
         move_lines = self._salta_get_txt_lines(options)
         validate_document_numbers(move_lines)
-        invalid = move_lines.filtered(
-            lambda line: line.partner_id.l10n_ar_afip_code != AR_CUIT_AFIP_CODE or not line.partner_id.vat
-        )
+        invalid = move_lines.filtered(lambda line: not is_identified_with_cuit(line.partner_id))
         if invalid:
             raise UserError(
                 _("The following documents have a contact without a valid CUIT:\n%s")
