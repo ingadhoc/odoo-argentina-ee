@@ -193,6 +193,14 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             self.assertEqual(printed_wage(), "100000000")
             slip.l10n_ar_wage = 777777.77
             self.assertEqual(printed_wage(), "77777777")
+        with self.subTest("the header keeps its columns when the employee has no file number"):
+            self.employee.sudo().l10n_ar_file_number = False
+            html = self.env["ir.actions.report"]._render_qweb_html(
+                "l10n_ar_hr_payroll_base.action_report_payslip_ar", slip.ids
+            )[0]
+            tree = etree.fromstring(html, etree.HTMLParser())
+            self.assertEqual(tree.xpath("count(//td[@name='td_wage']/preceding-sibling::td)"), 4)
+            self.employee.sudo().l10n_ar_file_number = "0001"
         with self.subTest("each line keeps the quantity and unit of its own input, also around an empty one"):
             slip.input_line_ids = [Command.unlink(line.id) for line in slip.input_line_ids if line.code == "AR_REM"] + [
                 self._input("AR_REM", 1000.0, 2, "D"),
