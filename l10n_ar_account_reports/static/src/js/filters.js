@@ -30,6 +30,24 @@ patch(AccountReportFilters.prototype, {
     },
 
     /**
+     * Override to handle the fortnightly period, which has no months per period.
+     *
+     * Since 20.0 the filters compute the period range on the client too, and the native
+     * code divides by months_per_period: with 0 it yields NaN and the report does not open
+     * ("Invalid unit value NaN"). The fortnight is the same one that
+     * account.report._compute_period_range resolves on the Python side, which the comments
+     * of both files ask to keep consistent.
+     */
+    computePeriodRange(date, startDay, startMonth, monthsPerPeriod) {
+        if (!monthsPerPeriod) {
+            return date.day <= 15
+                ? [date.set({ day: 1 }), date.set({ day: 15 })]
+                : [date.set({ day: 16 }), date.endOf("month").startOf("day")];
+        }
+        return super.computePeriodRange(date, startDay, startMonth, monthsPerPeriod);
+    },
+
+    /**
      * Override to handle sub-monthly periods safely.
      * Falls back to month display if months_per_period is 0.
     */
