@@ -1,11 +1,22 @@
 import re
 import unicodedata
 
-from odoo.tools import ustr
+from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
 
 #########
 # helpers
 #########
+
+
+def is_identified_with_cuit(partner):
+    """Whether the partner is identified with a CUIT, the only document some files take.
+
+    Same rule as ``res.partner.ensure_vat()`` (``l10n_ar/models/res_partner.py``): the ARCA code
+    of its identification is the CUIT one, and the number is set. The reports do not call
+    ``ensure_vat`` because it raises on the first partner, and they report every offending
+    document at once.
+    """
+    return partner.l10n_ar_afip_code == AR_CUIT_AFIP_CODE and bool(partner.vat)
 
 
 def format_amount(amount, padding=15, decimals=2, sep=""):
@@ -17,6 +28,17 @@ def format_amount(amount, padding=15, decimals=2, sep=""):
     if sep:
         res = f"{res[:-decimals]}{sep}{res[-decimals:]}"
     return res
+
+
+def get_tax_rate(tax):
+    """Rate of a tax as the files report it: always positive.
+
+    Since 20.0 a withholding tax carries a negative ``amount``
+    (``l10n_account_withholding_tax/models/account_tax.py``,
+    ``_onchange_is_withholding_tax``), while a perception keeps it positive.
+    The fiscal files report the rate without a sign, as in 19.
+    """
+    return abs(tax.amount)
 
 
 def get_line_tax_base(move_line):
@@ -66,7 +88,7 @@ def get_pos_and_number(full_number):
 def remove_accents_and_dieresis(input_str):
     """Suboptimal-but-better-than-nothing way to replace accented or dieresis-containing
     latin letters by an ASCII equivalent."""
-    input_str = ustr(input_str)
+    input_str = str(input_str)
     nkfd_form = unicodedata.normalize("NFKD", input_str)
     return "".join([c for c in nkfd_form if not unicodedata.combining(c)])
 

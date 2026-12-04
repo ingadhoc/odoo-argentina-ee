@@ -56,13 +56,14 @@ class AccountChartTemplate(models.AbstractModel):
                     ("company_id", "=", invoice.company_id.id),
                     ("l10n_ar_state_id", "!=", invoice.partner_id.state_id.id),
                     ("l10n_ar_state_id.country_id.code", "=", "AR"),
-                    ("l10n_ar_withholding_payment_type", "=", "customer"),
+                    ("is_withholding_tax", "=", True),
+                    ("type_tax_use", "=", "sale"),
                 ],
                 limit=1,
             )
 
             if tax:
-                l10n_ar_withholding_line_ids = [
+                withholding_line_ids = [
                     Command.create(
                         {
                             "name": "0001-00000001",
@@ -72,11 +73,11 @@ class AccountChartTemplate(models.AbstractModel):
                     )
                 ]
             else:
-                l10n_ar_withholding_line_ids = []
+                withholding_line_ids = []
 
             # para este partner creamos tmb retención de IVA
             if invoice.partner_id.id == self.env.ref("l10n_ar_account_reports.res_partner_adhoc_pba").id:
-                l10n_ar_withholding_line_ids.append(
+                withholding_line_ids.append(
                     Command.create(
                         {
                             "name": "0001-00000002",
@@ -89,7 +90,7 @@ class AccountChartTemplate(models.AbstractModel):
                 "amount": invoice.amount_residual - withholding_amount if tax else invoice.amount_residual,
                 # queremos el pago en el mes pasado
                 "date": invoice.invoice_date,
-                "l10n_ar_withholding_line_ids": l10n_ar_withholding_line_ids,
+                "withholding_line_ids": withholding_line_ids,
             }
             payment = self.env["account.payment"].with_context(**action_context).create(vals)
             payment.action_post()
@@ -106,7 +107,12 @@ class AccountChartTemplate(models.AbstractModel):
             name = re.sub(r"\b\d+(\.\d+)?\s*%", f"{rate}%", tax.name)
 
         new_tax = tax.search(
-            [("name", "=", name), ("company_id", "=", self.env.company.id), ("type_tax_use", "=", tax.type_tax_use)],
+            [
+                ("name", "=", name),
+                ("company_id", "=", self.env.company.id),
+                ("type_tax_use", "=", tax.type_tax_use),
+                ("is_withholding_tax", "=", tax.is_withholding_tax),
+            ],
             limit=1,
         )
         if not new_tax:
@@ -114,7 +120,9 @@ class AccountChartTemplate(models.AbstractModel):
                 default={
                     # dejamos sequencia mas baja para que siempre el que se duplica sea el que esta arriba
                     "sequence": 10,
-                    "amount": rate,
+                    # Since 20.0 a withholding tax carries a negative amount; with a positive one the
+                    # generic engine withholds 0 (l10n_account_withholding_tax, _onchange_is_withholding_tax).
+                    "amount": -abs(rate) if tax.is_withholding_tax else rate,
                     "active": True,
                     "name": name,
                 }
@@ -271,6 +279,11 @@ class AccountChartTemplate(models.AbstractModel):
                 ),
             ],
         }
+        # The accounting date goes in the values so account.move.create does not precompute it: all the
+        # demo entries are created in one batch, and precomputing it on a vendor bill computes the taxes
+        # of every line of the batch, reaching a customer invoice whose date is not computed yet.
+        for vals in result.values():
+            vals["date"] = vals["invoice_date"]
         return result
 
     @api.model
