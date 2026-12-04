@@ -38,14 +38,17 @@ class AccountReport(models.Model):
         options["filters"]["show_all_custom"] = self.filter_show_all_custom and self.require_custom_filter
 
     def _get_filter_journals(self, options, additional_domain=None):
-        # Partner balance must show the whole debt, even with journals restricted by record filters (e.g. stores)
+        # Partner balance must show the whole debt, even with journals hidden from search (e.g. stores).
+        # Journals the user can't read by record rules (e.g. account_journal_security) stay out: their
+        # lines are hidden from the user anyway, and reading them later would raise an AccessError.
         partner_ledger = self.env.ref("account_reports.partner_ledger_report", raise_if_not_found=False)
         if partner_ledger and self.root_report_id == partner_ledger:
-            return (
+            journals = (
                 super(AccountReport, self.sudo())
                 ._get_filter_journals(options, additional_domain=additional_domain)
                 .sudo(False)
             )
+            return journals._filtered_access("read")
         return super()._get_filter_journals(options, additional_domain=additional_domain)
 
     def _get_options_domain(self, options, date_scope):
