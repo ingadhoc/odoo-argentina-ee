@@ -8,6 +8,8 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.tools.misc import format_date
 
+from .helpers import SIRTAC_SIRCIP_DOMAIN
+
 # Extended periods to include fortnightly (quincenal) for Argentina
 L10N_AR_PERIODS = [
     ("fortnightly", "Fortnightly"),  # Quincenal
@@ -284,11 +286,19 @@ class AccountReturnType(models.Model):
             ]
         if external_id == "l10n_ar_account_reports.ar_sifere_iibb_return_type":
             return [
+                "|",
+                "&",
                 ("tax_line_id.l10n_ar_state_id", "!=", False),
                 ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"),
+                *SIRTAC_SIRCIP_DOMAIN,
                 "|",
                 ("tax_line_id.type_tax_use", "=", "purchase"),
+                "&",
                 ("tax_line_id.l10n_ar_withholding_payment_type", "=", "customer"),
+                # Stateless withholdings only come from SIRTAC: SIRCIP has perceptions only
+                "|",
+                ("tax_line_id.l10n_ar_state_id", "!=", False),
+                ("tax_line_id.tax_group_id.name", "ilike", "Sirtac"),
             ]
         if external_id == "l10n_ar_account_reports.ar_sircar_iibb_return_type":
             return [

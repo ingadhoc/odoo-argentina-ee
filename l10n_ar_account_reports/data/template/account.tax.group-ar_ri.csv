@@ -2,3 +2,5 @@
 "tax_group_withholding_sire_vat","VAT Sire Withholdings","base.ar","06","ri_iva_saldo_libre_disponibilidad","ri_iva_saldo_libre_disponibilidad","Retenciones de IVA Sire"
 "tax_group_withholding_sire_foreign_profits","Foreign Beneficiaries Profits Sire Withholdings","base.ar","01","base_default_vat","base_default_vat","Retenciones de Ganancias Beneficiarios del Exterior Sire"
 "tax_group_withholding_sire_suss","SUSS Sire Withholdings","base.ar","01","base_default_vat","base_default_vat","Retenciones de SUSS Sire"
+"tax_group_ret_perc_sirtac_suffered","Suffered Sirtac Withholdings/Perceptions","base.ar","07","base_default_vat","base_default_vat","Ret/Perc Sirtac sufrida"
+"tax_group_perc_sircip_suffered","Suffered Sircip Perceptions","base.ar","07","base_default_vat","base_default_vat","Percepciones Sircip sufrida"

@@ -83,6 +83,12 @@ This module automatically:
 
 Some tax returns need configuration, described below.
 
+**SIFERE: SIRTAC and SIRCIP suffered taxes:**
+
+The module creates two tax groups for companies with the "Responsable Inscripto" or "Exento" chart of accounts: "Ret/Perc Sirtac sufrida" and "Percepciones Sircip sufrida" (ARCA tribute code "07"). Taxes with no "Jurisdicción" in a tax group whose name contains "Sirtac" or "Sircip" (upper or lower case) go to the SIFERE report in three lines of their own: "Retenciones de Venta SIRTAC", "Percepciones de Compra SIRTAC" and "Percepciones de Compra SIRCIP". They are also included in the SIFERE TXT files, with jurisdiction code "000".
+
+If a SIRTAC or SIRCIP tax is in another tax group, go to Accounting → Configuration → Taxes, open the tax and, in "Opciones avanzadas", set the right tax group and leave "Jurisdicción" empty.
+
 **SIRE (Agente) tax return:**
 
 The "SIRE (Agente)" return is fortnightly (1st to 15th and 16th to end of month) and includes vendor payment withholdings ("Tipo de Impuesto" = "Retención Pago de Proveedor") in one of the "Sire" tax groups below (names matched in upper or lower case). The module creates three tax groups for companies with the "Responsable Inscripto" or "Exento" chart of accounts: "Retenciones de IVA Sire" (ARCA tribute code "06"), "Retenciones de Ganancias Beneficiarios del Exterior Sire" and "Retenciones de SUSS Sire" (ARCA tribute code "01"). The report has three lines:
