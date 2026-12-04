@@ -3,7 +3,7 @@
 ##############################################################################
 {
     "name": "Thermal Invoice Ticket - Argentinian Localization",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Accounting/Localizations",
     "summary": "Argentinian fiscal blocks on the 80mm thermal ticket",
     "author": "ADHOC SA",
