@@ -202,6 +202,7 @@ msgstr ""
 "comprobante ni de tu configuración.\n"
 "\n"
 "Volvé a validarlo más tarde."
+<<<<<<< 04ae5755a8506800c11e67f24e39c5819fff094d
 
 #. module: l10n_ar_edi_ux
 #. odoo-python
@@ -1277,3 +1278,21 @@ msgstr "📚 Ver Documentación de ARCA"
 
 #~ msgid "Save &amp; Close"
 #~ msgstr "Guardar y Cerrar"
+||||||| b466eb8622a59de8b57ce1c0729e1b4d11a21aab
+=======
+
+#. module: l10n_ar_edi_ux
+#. odoo-python
+#: code:addons/l10n_ar_edi_ux/models/account_move.py:0
+msgid ""
+"You can't delete documents already authorized in ARCA (they have a CAE): "
+"%(documents)s.\n"
+"Issue a credit note to cancel them. Deleting an authorized document puts the "
+"numbering out of sync with ARCA and can cause errors in your tax returns."
+msgstr ""
+"No podés eliminar comprobantes ya autorizados en ARCA (tienen CAE): "
+"%(documents)s.\n"
+"Emití una nota de crédito para anularlos. Eliminar un comprobante autorizado "
+"desincroniza la numeración con ARCA y puede generar errores en tus "
+"declaraciones impositivas."
+>>>>>>> c5371b661572ad8f8ba27925d0951280df30d0c1
