@@ -11,5 +11,6 @@
         <field name="model">account.move</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">l10n_ar_thermal_ticket.report_thermal_invoice_html</field>
+        <field name="binding_model_id" eval="False"/>
     </record>
 </odoo>

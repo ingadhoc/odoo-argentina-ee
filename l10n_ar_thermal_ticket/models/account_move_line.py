@@ -16,9 +16,12 @@ class AccountMoveLine(models.Model):
         document from disagreeing, auxiliary documents included.
         """
         self.ensure_one()
+        if not self.move_id._is_thermal_ar_document():
+            return super()._thermal_line_prices()
         ar_prices = self._l10n_ar_prices_and_taxes()
         return {
             "price_unit": ar_prices["price_unit"],
             "amount": ar_prices["price_subtotal"],
             "discount": self.discount,
+            "currency": self.currency_id,
         }

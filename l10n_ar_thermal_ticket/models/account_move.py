@@ -6,6 +6,16 @@ from odoo import models
 class AccountMove(models.Model):
     _inherit = "account.move"
 
+    def _is_thermal_ar_document(self):
+        """Whether the move belongs to an Argentinian company.
+
+        The template extension of this module reaches every ticket, the ones of
+        other localizations included, so each block and each override checks
+        this first and leaves any other document to the generic behaviour.
+        """
+        self.ensure_one()
+        return self.company_id.account_fiscal_country_id.code == "AR"
+
     def _get_thermal_header_partner(self):
         """Head the receipt with the partner of the ARCA point of sale.
 
@@ -15,6 +25,8 @@ class AccountMove(models.Model):
         keep the generic behaviour.
         """
         self.ensure_one()
+        if not self._is_thermal_ar_document():
+            return super()._get_thermal_header_partner()
         return self.journal_id.l10n_ar_afip_pos_partner_id or super()._get_thermal_header_partner()
 
     def _thermal_prices_include_taxes(self):
@@ -28,6 +40,8 @@ class AccountMove(models.Model):
         ticket and the A4 invoice of the same document disagree.
         """
         self.ensure_one()
+        if not self._is_thermal_ar_document():
+            return super()._thermal_prices_include_taxes()
         return self._l10n_ar_include_vat()
 
     def _get_thermal_receipt_report_name(self):
@@ -45,6 +59,6 @@ class AccountMove(models.Model):
         instead of replacing it.
         """
         self.ensure_one()
-        if self.journal_id.l10n_ar_afip_pos_number:
+        if self._is_thermal_ar_document() and self.journal_id.l10n_ar_afip_pos_number:
             return "l10n_ar_thermal_ticket.report_thermal_invoice_html"
         return super()._get_thermal_receipt_report_name()

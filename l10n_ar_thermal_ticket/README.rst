@@ -14,7 +14,7 @@
 Thermal Invoice Ticket - Argentinian Localization
 =================================================
 
-Adds the Argentinian blocks to the 80mm thermal invoice ticket of ``account_thermal_ticket``.
+Adds the Argentinian blocks to the 80mm thermal invoice ticket of ``account_thermal_ticket``. They apply only to companies whose fiscal country is Argentina; documents of other companies keep the generic ticket.
 
 Installation
 ============
@@ -30,7 +30,7 @@ Open an invoice and use the **Print Thermal Ticket** button of the form. The tic
 
 * Journals with an **AFIP POS Number** (issued through ARCA) print the fiscal ticket, which adds:
 
-  * Document letter and code, and the legend that Factura A requires.
+  * Document letter and code, and the RG 5003 legend of a Factura A to a Monotributista, as the A4 invoice prints it.
   * ARCA authorization: QR code, CAE and CAE due date.
   * Fiscal transparency regime (Law 27.743).
 

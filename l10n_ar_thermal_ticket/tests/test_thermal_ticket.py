@@ -76,3 +76,18 @@ class TestArThermalTicket(TestArCommon):
             self.assertEqual(prices["price_unit"], expected["price_unit"])
             self.assertEqual(prices["amount"], expected["price_subtotal"])
             self.assertAlmostEqual(prices["discount"], 10.0)
+
+    def test_other_country_keeps_generic_behaviour(self):
+        pos_partner = self.env["res.partner"].create({"name": "Point of sale"})
+        self.arca_journal.l10n_ar_afip_pos_partner_id = pos_partner
+        line = self.invoice.invoice_line_ids
+        # A B invoice: the Argentinian rule would print the prices with VAT
+        with patch.object(type(self.invoice), "_is_thermal_ar_document", return_value=False):
+            self.assertFalse(self.invoice._thermal_prices_include_taxes())
+            self.assertEqual(self.invoice._get_thermal_receipt_report_name(), GENERIC_REPORT)
+            self.assertEqual(self.invoice._get_thermal_header_partner(), self.company_ri.partner_id)
+            self.assertEqual(line._thermal_line_prices()["amount"], line.price_subtotal)
+
+    def test_report_has_no_binding(self):
+        report = self.env.ref("l10n_ar_thermal_ticket.action_report_thermal_invoice_html")
+        self.assertFalse(report.binding_model_id)
