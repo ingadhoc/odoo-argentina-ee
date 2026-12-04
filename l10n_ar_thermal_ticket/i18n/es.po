@@ -1,0 +1,200 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ar_thermal_ticket
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 15:02+0000\n"
+"PO-Revision-Date: 2026-12-04 15:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "- VAT"
+msgstr "- IVA"
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.module.module,description:base.module_l10n_ar_thermal_ticket
+msgid ""
+".. |company| replace:: ADHOC SA\n"
+"\n"
+".. |company_logo| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-logo.png\n"
+"   :alt: ADHOC SA\n"
+"   :target: https://www.adhoc.com.ar\n"
+"\n"
+".. |icon| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-icon.png\n"
+"\n"
+".. image:: https://img.shields.io/badge/license-LGPL--3-blue.png\n"
+"   :target: https://www.gnu.org/licenses/lgpl\n"
+"   :alt: License: LGPL-3\n"
+"\n"
+"=================================================\n"
+"Thermal Invoice Ticket - Argentinian Localization\n"
+"=================================================\n"
+"\n"
+"Adds the Argentinian blocks to the 80mm thermal invoice ticket of ``account_thermal_ticket``. They apply only to companies whose fiscal country is Argentina; documents of other companies keep the generic ticket.\n"
+"\n"
+"Installation\n"
+"============\n"
+"\n"
+"To install this module, you need to:\n"
+"\n"
+"#. Install the module from the Apps menu. It depends on ``account_thermal_ticket``, ``l10n_ar_edi`` and ``l10n_ar_ux``.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"Open an invoice and use the **Print Thermal Ticket** button of the form. The ticket is chosen by the journal:\n"
+"\n"
+"* Journals with an **AFIP POS Number** (issued through ARCA) print the fiscal ticket, which adds:\n"
+"\n"
+"  * Document letter and code, and the RG 5003 legend of a Factura A to a Monotributista, as the A4 invoice prints it.\n"
+"  * ARCA authorization: QR code, CAE and CAE due date.\n"
+"  * Fiscal transparency regime (Law 27.743).\n"
+"\n"
+"* Journals without an AFIP POS Number (for example an auxiliary company that does not invoice electronically) print the generic ticket extended with the blocks that do not need an authorised document.\n"
+"\n"
+"Both tickets include:\n"
+"\n"
+"* Issuer: VAT condition, CUIT, gross income number and activities start date.\n"
+"* Customer: VAT condition and identification.\n"
+"* The address and logo of the partner of the **AFIP POS**, when the journal has one, instead of the company ones.\n"
+"* VAT rate on each line and breakdown of the totals (VAT and other taxes) when the tax is discriminated. When it is not (letters B and C, and documents without letter ruled by the journal setting), prices include taxes and the ticket goes straight to the total.\n"
+"\n"
+"The rule that decides if the tax is discriminated is the one the localization uses for the A4 invoice, so both reports of one document agree.\n"
+"\n"
+"Credits\n"
+"=======\n"
+"\n"
+"Images\n"
+"------\n"
+"\n"
+"* |company| |icon|\n"
+"\n"
+"Contributors\n"
+"------------\n"
+"\n"
+"Maintainer\n"
+"----------\n"
+"\n"
+"|company_logo|\n"
+"\n"
+"This module is maintained by the |company|.\n"
+"\n"
+"To contribute to this module, please visit https://www.adhoc.com.ar.\n"
+msgstr ""
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "<span>Subtotal:</span>"
+msgstr "<span>Subtotal:</span>"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "<span>TOTAL:</span>"
+msgstr "<span>TOTAL:</span>"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html
+msgid "ARCA QR Code"
+msgstr "Código QR de ARCA"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "Activity start:"
+msgstr "Inicio de actividades:"
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.module.module,summary:base.module_l10n_ar_thermal_ticket
+msgid "Argentinian fiscal blocks on the 80mm thermal ticket"
+msgstr "Bloques fiscales argentinos en el ticket térmico de 80 mm"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html
+msgid "CAE due date:"
+msgstr "Vto. CAE:"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html
+msgid "CAE:"
+msgstr "CAE:"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "CUIT:"
+msgstr "CUIT:"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html
+msgid "Code"
+msgstr "Cód."
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.model.fields,field_description:l10n_ar_thermal_ticket.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_ar_thermal_ticket.field_account_move_line__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html
+msgid "Document authorized by ARCA"
+msgstr "Comprobante autorizado por ARCA"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "Fiscal Transparency Regime<br/>for the Final Consumer (Law 27.743)"
+msgstr "Régimen de Transparencia Fiscal<br/>al Consumidor Final (Ley 27.743)"
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.model.fields,field_description:l10n_ar_thermal_ticket.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_ar_thermal_ticket.field_account_move_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "IIBB:"
+msgstr "IIBB:"
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.model,name:l10n_ar_thermal_ticket.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.model,name:l10n_ar_thermal_ticket.model_account_move_line
+msgid "Journal Item"
+msgstr "Apunte contable"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html_ar
+msgid "Related Document:"
+msgstr "Documento asociado:"
+
+#. module: l10n_ar_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:l10n_ar_thermal_ticket.report_thermal_invoice_html
+msgid ""
+"The tax credit specified in this voucher may only be computed for purposes "
+"of the Tax Support and Inclusion Regime for Small Taxpayers of Law No. "
+"27,618."
+msgstr ""
+"El crédito fiscal especificado en el presente comprobante solo podrá ser "
+"calculado a efectos del Régimen de Sostenimiento e Inclusión Fiscal para "
+"Pequeños Contribuyentes de la Ley Nº 27.618."
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.actions.report,name:l10n_ar_thermal_ticket.action_report_thermal_invoice_html
+msgid "Thermal Invoice AR (HTML)"
+msgstr "Factura térmica AR (HTML)"
+
+#. module: l10n_ar_thermal_ticket
+#: model:ir.module.module,shortdesc:base.module_l10n_ar_thermal_ticket
+msgid "Thermal Invoice Ticket - Argentinian Localization"
+msgstr "Ticket de factura térmico - Localización argentina"
