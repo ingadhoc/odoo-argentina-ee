@@ -38,5 +38,10 @@ class PartnerLedgerCustomHandler(models.AbstractModel):
         vals = partner._get_preferred_legal_entity_identifier_vals()
         if not vals or not vals.get("value"):
             return ""
-        label = vals.get("label") or vals["key"].removeprefix("AR_")
+        label = vals.get("label")
+        if not label:
+            # Tax IDs of other countries have no label: their own localization shows them
+            if not vals["key"].startswith("AR_"):
+                return ""
+            label = vals["key"].removeprefix("AR_")
         return f"{label}: {vals['value']}"
