@@ -91,6 +91,14 @@ class AccountJournalBookReport(models.TransientModel):
         moves = self.env["account.move"].search(domain)
         return moves.ids
 
+    def _get_move_label(self, move):
+        """Called from account_journal_book_report.ods to build the header of each move."""
+        label = move.display_name
+        if move.partner_id:
+            # The partner may belong to a company that is not active in the report context
+            label += " - %s" % move.partner_id.sudo().name
+        return label
+
     def _build_contexts(self, data):
         result = {}
         result["journal_ids"] = "journal_ids" in data["form"] and data["form"]["journal_ids"] or False
