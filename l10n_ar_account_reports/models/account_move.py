@@ -45,6 +45,29 @@ class AccountMove(models.Model):
             )
         return posted
 
+    def _l10n_ar_get_vat_company_amounts(self):
+        """VAT amount and VAT taxable base in company currency, rounded per line as in the journal entry"""
+        self.ensure_one()
+        base_lines, _tax_lines = self._get_rounded_base_and_tax_lines()
+
+        def grouping_by_vat_afip_code(_base_line, tax_data):
+            tax = tax_data["tax"] if tax_data else self.env["account.tax"]
+            return {"vat_afip_code": tax.tax_group_id.l10n_ar_vat_afip_code}
+
+        AccountTax = self.env["account.tax"]
+        aggregated = AccountTax._aggregate_base_lines_aggregated_values(
+            AccountTax._aggregate_base_lines_tax_details(base_lines, grouping_by_vat_afip_code)
+        )
+        vat_amount = vat_taxable_amount = 0.0
+        for grouping_key, values in aggregated.items():
+            vat_afip_code = grouping_key["vat_afip_code"]
+            if vat_afip_code:
+                vat_amount += values["tax_amount"]
+            # same criteria as vat_taxable_amount of _l10n_ar_get_amounts
+            if vat_afip_code not in (False, "0", "1", "2"):
+                vat_taxable_amount += values["base_amount"]
+        return {"vat_amount": vat_amount, "vat_taxable_amount": vat_taxable_amount}
+
     def _get_document_number_parts(self):
         """Wrapper around _l10n_ar_get_document_number_parts for single-record use.
         Callers should invoke _validate_document_number_parts() on the full recordset
