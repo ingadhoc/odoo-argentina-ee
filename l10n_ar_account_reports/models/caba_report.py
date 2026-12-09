@@ -100,7 +100,7 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
             payment = line.payment_id
             # implementamos esto que teniamos en agip para obtener alicuota de rectificativa
             date = line.move_id._found_related_invoice().date or line.date
-            tax = line._get_settlement_tax(date=date)
+            tax = line._get_settlement_tax(date=date, nearest_period=True)
             partner = line.partner_id
             internal_type = line.l10n_latam_document_type_id.internal_type
 

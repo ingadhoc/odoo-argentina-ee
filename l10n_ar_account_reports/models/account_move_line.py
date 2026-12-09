@@ -4,7 +4,7 @@ from odoo import models
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
-    def _get_settlement_tax(self, date=None):
+    def _get_settlement_tax(self, date=None, nearest_period=False):
         """Método puente para poder usar l10n_ar_account_reports_backward_comp
         Deprecar este método cuando se deprecie con l10n_ar_account_reports_backward_comp.
         El parámetro date es porque si la base no tiene instalado l10n_ar_account_reports_backward_comp
