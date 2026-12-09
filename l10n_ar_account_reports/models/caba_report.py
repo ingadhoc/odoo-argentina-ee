@@ -55,7 +55,8 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
     def _caba_get_txt_files(self, options, refund=False):
         """Returns CABA txt content"""
         move_lines = self._caba_get_txt_lines(options, refund=refund)
-        return "".join(self._get_caba_txt_content(move_lines)).encode("ISO-8859-1", "ignore")
+        # keep the encoding used up to 17.0
+        return "".join(self._get_caba_txt_content(move_lines)).encode("utf-8")
 
     def _caba_get_txt_lines(self, options, refund=False):
         state = options.get("all_entries") and "all" or "posted"
