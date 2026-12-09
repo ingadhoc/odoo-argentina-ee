@@ -232,8 +232,11 @@ class L10n_ArSantaFeReportHandler(models.AbstractModel):
             if line.move_id.is_invoice():
                 base_lines, _tax_lines = line.move_id._get_rounded_base_and_tax_lines()
                 amounts = line.move_id._l10n_ar_get_amounts(base_lines=base_lines)
-                vat_amount = amounts["vat_amount"]
-                base_amount = amounts["vat_taxable_amount"]
+                # _l10n_ar_get_amounts returns amounts in the invoice currency
+                rate = line.move_id.invoice_currency_rate
+                company_currency = line.company_id.currency_id
+                vat_amount = company_currency.round(amounts["vat_amount"] / rate)
+                base_amount = company_currency.round(amounts["vat_taxable_amount"] / rate)
             else:
                 vat_amount = 0.0
                 base_amount = line.payment_id and line.withholding_id.base_amount or 0.0
