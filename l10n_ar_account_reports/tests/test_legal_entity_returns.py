@@ -22,8 +22,9 @@ class TestLegalEntityReturns(AccountTestInvoicingCommon):
         super().setUpClass()
         cls.parent = cls.company_data["company"]
         cls.parent.vat = cls.PARENT_VAT
-        cls.branch_1 = cls._create_company(name="Sucursal Rosario", parent_id=cls.parent.id, vat=cls.PARENT_VAT)
-        cls.branch_2 = cls._create_company(name="Sucursal Córdoba", parent_id=cls.parent.id, vat=cls.PARENT_VAT)
+        # res.company.name is unique per database: keep these out of the demo company names.
+        cls.branch_1 = cls._create_company(name="Branch A", parent_id=cls.parent.id, vat=cls.PARENT_VAT)
+        cls.branch_2 = cls._create_company(name="Branch B", parent_id=cls.parent.id, vat=cls.PARENT_VAT)
         cls.entity = cls.parent + cls.branch_1 + cls.branch_2
         cls.env.user.company_ids |= cls.entity
 
