@@ -176,7 +176,8 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
                     amounts = line.move_id._l10n_ar_get_amounts(base_lines=base_lines)
                     # segun especificacion el iva solo se reporta para estos
                     if line.l10n_latam_document_type_id.l10n_ar_letter in ["A", "M"]:
-                        vat_amount = amounts["vat_amount"]
+                        # _l10n_ar_get_amounts returns amounts in the invoice currency
+                        vat_amount = company_currency.round(amounts["vat_amount"] / line.move_id.invoice_currency_rate)
                     else:
                         vat_amount = 0.0
 
