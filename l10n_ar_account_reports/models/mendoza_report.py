@@ -3,7 +3,7 @@
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
-from .helpers import get_standard_lines_domain, get_tax_rate
+from .helpers import get_standard_lines_domain, get_tax_rate, get_withholding_base_amount
 
 
 class L10n_ArMendozaReportHandler(models.AbstractModel):
@@ -108,7 +108,7 @@ class L10n_ArMendozaReportHandler(models.AbstractModel):
             # Campo 6. Base Imponible char(15). Formato: 999999999999.99 (doce enteros, punto decimal y dos decimales,
             # dejando espacios en blanco a izquierda para completar las 15 posiciones). Ejemplo: "         345.21"
             # Example "000000027229.33"
-            content += "%15.2f" % line.withholding_id.base_amount
+            content += "%15.2f" % get_withholding_base_amount(line)
 
             # Campo 7: Alícuota char(5). Alícuota para la retención y/o percepción. Formato: 99.99 (dos enteros,
             # punto decimal y dos decimales. Ejemplo: " 3.00"

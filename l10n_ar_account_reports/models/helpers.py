@@ -41,6 +41,46 @@ def get_tax_rate(tax):
     return abs(tax.amount)
 
 
+def get_withholding_base_amount(move_line):
+    """Base of the withholding of a payment journal item, in company currency (ARS).
+
+    Since 20.0 ``base_amount`` and ``amount`` of ``account.payment.withholding.line`` are in the
+    payment currency (``l10n_account_withholding_tax``), while the files report the withholding
+    in ARS, as it is computed and certified. ``_get_company_currency_amounts`` (``l10n_ar_tax``)
+    gives the ARS values the journal item and the certificate use: the stored ones of an AR
+    payment pro payment, or the line converted at the rate of the payment.
+
+    A withholding already in ARS reports its base as is, so a payment in pesos reports what it
+    always did. A journal item without a withholding line (a manual entry, the reversal of a
+    payment entry) reports a base of 0, as reading ``withholding_id.base_amount`` did.
+    """
+    withholding = move_line.withholding_id
+    if not withholding:
+        return 0.0
+    if withholding.comodel_currency_id == withholding.comodel_company_currency_id:
+        return withholding.base_amount
+    return withholding._get_company_currency_amounts()["base_amount"]
+
+
+def get_payment_total_company_currency(payment):
+    """``payment_total`` of a payment in company currency (ARS), at the rates the payment was valued with.
+
+    ``payment_total`` is in ``destination_currency_id`` (``account_payment_pro``): the company
+    currency (C) when the payment reconciles in it, else the counterpart currency (B), which can
+    be the payment currency (A) or another one, as when an ARS journal pays a USD bill. The payment
+    stores both rates: ``counterpart_currency_amount = amount * counterpart_rate`` (A to B) and
+    ``amount / accounting_rate`` is the amount in C (A to C), so B goes to C dividing by both.
+    An empty rate counts as 1, as ``account_payment_pro`` does when it computes ``payment_total``.
+    """
+    currency = payment.destination_currency_id
+    if not currency or currency == payment.company_currency_id:
+        return payment.payment_total
+    rate = payment.accounting_rate or 1.0
+    if currency != payment.currency_id:
+        rate *= payment.counterpart_rate or 1.0
+    return payment.company_currency_id.round(payment.payment_total / rate)
+
+
 def get_line_tax_base(move_line):
     return sum(move_line.move_id.line_ids.filtered(lambda x: move_line.tax_line_id in x.tax_ids).mapped("balance"))
 
