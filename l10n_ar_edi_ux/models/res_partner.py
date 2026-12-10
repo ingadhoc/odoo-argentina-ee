@@ -1,7 +1,13 @@
 import logging
 
+<<<<<<< e47b73d626dfe12253e3e6cfd26985e2b1b671c4
 import stdnum.ar
 from odoo import _, fields, models
+||||||| aa15002a810a1943778a6754d1d4827c911bdd55
+from odoo import _, fields, models
+=======
+from odoo import _, api, fields, models
+>>>>>>> 23e55cac6e9959d65d25084922f38cda1f40acf7
 from odoo.exceptions import UserError
 from odoo.tools.zeep.helpers import serialize_object
 
@@ -106,6 +112,15 @@ class ResPartner(models.Model):
                     cleaned[key] = type_replace if value is None else value
             return cleaned
 
+    @api.model
+    def _get_denominacion_from_padron(self, data):
+        if data.get("razonSocial"):
+            return data["razonSocial"]
+        apellido, nombre = data.get("apellido", ""), data.get("nombre", "")
+        if (data.get("esSucesion") or "").upper() == "SI":
+            return " ".join(["SUCESION DE", apellido, nombre]).strip()
+        return ", ".join([apellido, nombre])
+
     def get_data_from_padron_afip(self):  # noqa: C901
         self.ensure_one()
         vat = stdnum.ar.cuit.compact(self.ensure_vat())
@@ -161,7 +176,7 @@ class ResPartner(models.Model):
         if not data:
             raise UserError(error_msg % (self.name, vat, res))
 
-        denominacion = data.get("razonSocial", "") or ", ".join([data.get("apellido", ""), data.get("nombre", "")])
+        denominacion = self._get_denominacion_from_padron(data)
         if not denominacion or denominacion == ", ":
             raise UserError(error_msg % (self.name, vat, _("ARCA did not return a name")))
 
