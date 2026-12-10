@@ -7,7 +7,13 @@ import zipfile
 from odoo import _, api, fields, models
 from odoo.exceptions import RedirectWarning, UserError
 
-from .helpers import format_amount, get_line_tax_base, get_standard_lines_domain, get_tax_rate
+from .helpers import (
+    format_amount,
+    get_line_tax_base,
+    get_standard_lines_domain,
+    get_tax_rate,
+    get_withholding_base_amount,
+)
 
 
 class L10n_ArSircarReportHandler(models.AbstractModel):
@@ -133,7 +139,7 @@ class L10n_ArSircarReportHandler(models.AbstractModel):
                 content.append(fields.Date.from_string(line.date).strftime("%d/%m/%Y"))
 
                 # 7 Monto sujeto a percepción
-                content.append(format_amount(line.withholding_id.base_amount, 12, 2, "."))
+                content.append(format_amount(get_withholding_base_amount(line), 12, 2, "."))
 
                 # 8 alicuota de la retencion
                 content.append(format_amount(alicuot, 6, 2, "."))

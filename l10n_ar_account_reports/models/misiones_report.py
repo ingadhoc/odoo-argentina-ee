@@ -3,7 +3,7 @@
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
-from .helpers import get_standard_lines_domain, get_tax_rate
+from .helpers import get_standard_lines_domain, get_tax_rate, get_withholding_base_amount
 
 
 class L10n_ArMisionesReportHandler(models.AbstractModel):
@@ -114,7 +114,7 @@ class L10n_ArMisionesReportHandler(models.AbstractModel):
                 content += payment.partner_id.l10n_ar_formatted_vat + ","
 
                 # Monto de operación
-                content += "%.2f" % (abs(line.withholding_id.base_amount)) + ","
+                content += "%.2f" % (abs(get_withholding_base_amount(line))) + ","
 
                 # Alícuota
                 content += str(alicuot) + ","
