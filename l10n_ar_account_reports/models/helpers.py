@@ -9,7 +9,9 @@ from odoo.tools import ustr
 
 
 # SIRTAC and SIRCIP suffered taxes have no state: they are found by their tax group name.
+# Import dispatches (66/67) never carry them, so they are left out.
 SIRTAC_SIRCIP_DOMAIN = [
+    "&",
     "&",
     "&",
     ("tax_line_id.l10n_ar_state_id", "=", False),
@@ -17,6 +19,9 @@ SIRTAC_SIRCIP_DOMAIN = [
     "|",
     ("tax_line_id.tax_group_id.name", "ilike", "Sirtac"),
     ("tax_line_id.tax_group_id.name", "ilike", "Sircip"),
+    "|",
+    ("l10n_latam_document_type_id", "=", False),
+    ("l10n_latam_document_type_id.code", "not in", ["66", "67"]),
 ]
 
 

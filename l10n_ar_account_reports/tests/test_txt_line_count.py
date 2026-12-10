@@ -217,6 +217,29 @@ class TestTxtLineCount(TestL10nArAccountReportsCommon):
         )
         self.assertEqual(len([record for record in records if record.startswith("000")]), 3, "\n".join(records))
 
+    def test_sirtac_en_despacho_no_entra_a_sifere(self):
+        """Un despacho no lleva SIRTAC ni SIRCIP: si aparece, queda fuera del
+        archivo, de la liquidación y del asiento de cierre por igual."""
+        dispatch = self._create_invoice(
+            self.perception_sirtac_suffered,
+            "2035-01-24",
+            move_type="in_invoice",
+            l10n_latam_document_type_id=self.env.ref("l10n_ar.dc_desp_imp").id,
+            document_number="1234567890123457",
+        )
+        sirtac_line = dispatch.line_ids.filtered(lambda line: line.tax_line_id == self.perception_sirtac_suffered)
+        self.assertTrue(sirtac_line)
+
+        report = self.env.ref("l10n_ar_account_reports.l10n_ar_sifere_report")
+        options = self._report_options(report, DATE_FROM, DATE_TO)
+        handler = self.env["l10n_ar.sifere.report.handler"]
+        for file_type in ("ret", "perc", "despachos"):
+            with self.subTest(file_type):
+                self.assertNotIn(sirtac_line, handler._sifere_get_txt_lines(options, file_type))
+
+        return_type = self.env.ref("l10n_ar_account_reports.ar_sifere_iibb_return_type")
+        self.assertFalse(sirtac_line.filtered_domain(return_type._get_l10n_ar_activity_domain()))
+
     def test_ningun_archivo_se_genera_con_asientos_no_publicados(self):
         """Un archivo con retenciones en borrador se presenta al organismo con
         datos que todavía no existen, y después hay que rectificar."""
