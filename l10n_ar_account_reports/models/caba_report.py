@@ -101,7 +101,8 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
             payment = line.payment_id
             # implementamos esto que teniamos en agip para obtener alicuota de rectificativa
             date = line.move_id._found_related_invoice().date or line.date
-            tax = line._get_settlement_tax(date=date, nearest_period=True)
+            # only for the refunds TXT: migrated partner aliquots may not cover the date of the credited invoice
+            tax = line._get_settlement_tax(date=date, nearest_period=line.move_id.move_type == "out_refund")
             partner = line.partner_id
             internal_type = line.l10n_latam_document_type_id.internal_type
 
