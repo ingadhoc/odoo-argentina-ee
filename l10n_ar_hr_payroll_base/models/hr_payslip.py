@@ -9,7 +9,6 @@ from odoo.exceptions import ValidationError
 
 # Payslip salary breakdown: (employer rule codes, employee rule codes) per destination.
 SALARY_COMPOSITION = {
-    "union": ((), ()),
     "social_security": (("CJUB", "CFNE", "CFAM"), ("JUB",)),
     "health": (("COS", "CANSSAL"), ("OS",)),
     "inssjp": (("CLEY19032",), ("LEY19032",)),
@@ -27,6 +26,11 @@ class HrPayslip(models.Model):
         "Capped Contribution Base",
         help="Employee contribution base after the legal cap, for record 04 of the digital payroll book. "
         "Written by whoever computes the payslip: Odoo does not compute it.",
+    )
+    l10n_ar_wage = fields.Monetary(
+        "Payslip Wage",
+        help="Wage shown on the printed payslip, when it differs from the wage of the employee record "
+        "(e.g. a hybrid wage, paid partly as a salary category). Written by whoever computes the payslip.",
     )
     l10n_ar_situation_line_ids = fields.One2many(
         "l10n_ar.payroll.slip.situation",
@@ -74,12 +78,12 @@ class HrPayslip(models.Model):
     def _l10n_ar_compute_situations(self):
         """Return (situation, start day) for each change in the period.
 
-        Each day takes the employee history; a work entry whose type has an employment status replaces it.
+        Each day takes the employee history, or active when the history has nothing for it; a work entry whose
+        type has an employment status replaces it.
         """
         self.ensure_one()
         employee = self.employee_id.sudo()
-        if not employee.l10n_ar_situation_ids:
-            return []
+        active = self.env.ref("l10n_ar_hr_payroll_base.afip_code_situation_8")
         # Payroll users may lack Time Off rights; the status must come out anyway.
         work_entries = (
             self.env["hr.work.entry"]
@@ -101,7 +105,7 @@ class HrPayslip(models.Model):
         situations = []
         day = self.date_from
         while day <= self.date_to:
-            situation = by_day.get(day) or employee._l10n_ar_situation_at(day)
+            situation = by_day.get(day) or employee._l10n_ar_situation_at(day) or active
             if situation and (not situations or situations[-1][0] != situation):
                 situations.append((situation, day.day))
             day += timedelta(days=1)
@@ -149,7 +153,6 @@ class HrPayslip(models.Model):
         labels = {
             "gross": self.env._("Taxable salary"),
             "social_security": self.env._("Social security"),
-            "union": self.env._("Union cost"),
             "health": self.env._("Health insurance"),
             "inssjp": self.env._("PAMI"),
             "art": self.env._("ART"),
