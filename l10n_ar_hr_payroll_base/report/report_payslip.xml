@@ -114,17 +114,11 @@
                             <t t-set="norem_lines" t-value="o._l10n_ar_lines(['NOREM', 'INDEM'])"/>
                             <t t-set="ded_lines" t-value="o._l10n_ar_lines(['DED'])"/>
                             <tr t-if="rem_lines" class="table-light fw-bold"><td colspan="4">Remunerative</td></tr>
-                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines">
-                                <t t-set="lines" t-value="rem_lines"/>
-                            </t>
+                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines" lines="rem_lines"/>
                             <tr t-if="norem_lines" class="table-light fw-bold"><td colspan="4">Non-remunerative</td></tr>
-                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines">
-                                <t t-set="lines" t-value="norem_lines"/>
-                            </t>
+                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines" lines="norem_lines"/>
                             <tr t-if="ded_lines" class="table-light fw-bold"><td colspan="4">Deductions</td></tr>
-                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines">
-                                <t t-set="lines" t-value="ded_lines"/>
-                            </t>
+                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines" lines="ded_lines"/>
                         </table>
 
                         <table class="table table-sm table-bordered mb-1">
@@ -155,9 +149,8 @@
                                     <td class="text-end">Amount</td>
                                 </tr>
                             </thead>
-                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines">
-                                <t t-set="lines" t-value="o._l10n_ar_lines(['COMP'])"/>
-                            </t>
+                            <t t-call="l10n_ar_hr_payroll_base.report_payslip_ar_lines"
+                                lines="o._l10n_ar_lines(['COMP'])"/>
                             <tr class="fw-bold border-top">
                                 <td colspan="3">Employer Contributions Subtotal</td>
                                 <td class="text-end"><span t-out="employer" t-options="currency"/></td>
