@@ -90,7 +90,7 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
         for line in move_lines.filtered("amount_currency").sorted("date"):
             content = ""
 
-            company_currency = self.env.company.currency_id
+            company_currency = line.company_currency_id
             backward_comp_is_installed = self.env["ir.module.module"].search(
                 [
                     ("name", "=", "l10n_ar_account_reports_backward_comp"),
@@ -174,12 +174,9 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
                         line, alicuot, backward_comp_is_installed, payment, company_currency
                     )
                 elif line.move_id.is_invoice():
-                    base_lines, _tax_lines = line.move_id._get_rounded_base_and_tax_lines()
-                    amounts = line.move_id._l10n_ar_get_amounts(base_lines=base_lines)
                     # segun especificacion el iva solo se reporta para estos
                     if line.l10n_latam_document_type_id.l10n_ar_letter in ["A", "M"]:
-                        # _l10n_ar_get_amounts returns amounts in the invoice currency
-                        vat_amount = company_currency.round(amounts["vat_amount"] / line.move_id.invoice_currency_rate)
+                        vat_amount = line.move_id._l10n_ar_get_vat_company_amounts()["vat_amount"]
                     else:
                         vat_amount = 0.0
 
