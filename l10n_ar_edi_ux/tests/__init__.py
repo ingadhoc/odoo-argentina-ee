@@ -6,3 +6,4 @@ from . import test_wsfex_line_details
 from . import test_invoice_legend_and_related_invoice
 from . import test_cae_lock
 from . import test_fiscal_lock
+from . import test_afip_date_order

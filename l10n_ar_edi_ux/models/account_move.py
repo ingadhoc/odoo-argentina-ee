@@ -1,7 +1,9 @@
 import logging
+from collections import defaultdict
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import RedirectWarning, UserError
+from odoo.tools.misc import format_date
 from requests.exceptions import RequestException
 from zeep.exceptions import TransportError
 
@@ -130,8 +132,115 @@ class AccountMove(models.Model):
             _logger.info("ARCA CAE request failed (%s): %r", kind, error)
             raise UserError(connection._l10n_ar_arca_error_message(kind)) from error
 
+    def _l10n_ar_get_wrong_afip_dates(self):
+        """Electronic sale documents in self dated before the last document of their journal and type
+        authorized in ARCA, as a list of (move, last date). One query for the whole batch."""
+        # ARCA's allowed date range (N-5 products, N-10 services, MiPyME N-5/N+1) is not checked on purpose:
+        # it is a corner case; add it here if it turns out to be needed.
+        moves = self.filtered(
+            lambda x: x.journal_id.type == "sale"
+            and x.journal_id.l10n_ar_afip_ws
+            and x.l10n_latam_document_type_id
+            and not x.l10n_ar_afip_auth_code
+        )
+        if not moves:
+            return []
+        last_dates = {
+            (journal.id, document_type.id): last_date
+            for journal, document_type, last_date in self._read_group(
+                [
+                    ("journal_id", "in", moves.journal_id.ids),
+                    ("l10n_latam_document_type_id", "in", moves.l10n_latam_document_type_id.ids),
+                    ("state", "=", "posted"),
+                    ("l10n_ar_afip_auth_code", "!=", False),
+                ],
+                groupby=["journal_id", "l10n_latam_document_type_id"],
+                aggregates=["invoice_date:max"],
+            )
+        }
+        today = fields.Date.context_today(self)
+        wrong = []
+        for move in moves:
+            last_date = last_dates.get((move.journal_id.id, move.l10n_latam_document_type_id.id))
+            if last_date and last_date > (move.invoice_date or today):
+                wrong.append((move, last_date))
+        return wrong
+
+    def _l10n_ar_check_afip_date_order(self):
+        """ARCA rejects (error 10016) a document dated before the last one authorized for that type.
+
+        All the wrong documents are reported at once, and the action only fixes and posts those."""
+        wrong = self._l10n_ar_get_wrong_afip_dates()
+        if not wrong:
+            return
+        today = fields.Date.context_today(self)
+        moves = self.browse([move.id for move, _last_date in wrong])
+        context = {"active_model": "account.move", "active_id": moves[0].id, "active_ids": moves.ids}
+        action_id = self.env.ref("l10n_ar_edi_ux.action_l10n_ar_set_last_afip_date").id
+        rate_note = ""
+        if any(move.currency_id != move.company_currency_id for move in moves):
+            rate_note = "\n\n" + _("In foreign currency documents the new date also updates the exchange rate.")
+        if len(wrong) == 1:
+            move, last_date = wrong[0]
+            raise RedirectWarning(
+                _(
+                    "There is already a document %(document_type)s of journal %(journal)s dated %(last_date)s. "
+                    "ARCA doesn't accept a document with an earlier date (%(date)s).",
+                    document_type=move.l10n_latam_document_type_id.name,
+                    journal=move.journal_id.name,
+                    last_date=format_date(self.env, last_date),
+                    date=format_date(self.env, move.invoice_date or today),
+                )
+                + rate_note,
+                action_id,
+                _("Set date to %s and post", format_date(self.env, last_date)),
+                context,
+            )
+        lines = "\n".join(
+            _(
+                "* %(move)s (%(partner)s), dated %(date)s: there is already a %(document_type)s "
+                "of journal %(journal)s dated %(last_date)s",
+                move=move.display_name,
+                partner=move.partner_id.display_name,
+                date=format_date(self.env, move.invoice_date or today),
+                document_type=move.l10n_latam_document_type_id.name,
+                journal=move.journal_id.name,
+                last_date=format_date(self.env, last_date),
+            )
+            for move, last_date in wrong
+        )
+        raise RedirectWarning(
+            _(
+                "These documents are dated before the last document of the same type already authorized in ARCA, "
+                "and ARCA would reject them:\n%(lines)s\n\n"
+                "None of the selected documents was posted.",
+                lines=lines,
+            )
+            + rate_note,
+            action_id,
+            _("Fix the dates of these %s documents and post them", len(wrong)),
+            context,
+        )
+
+    def l10n_ar_action_set_last_afip_date(self):
+        """Set on each wrong draft the date of the last document of its journal and type, and post them."""
+        by_date = defaultdict(lambda: self.browse())
+        for move, last_date in self.filtered(lambda x: x.state == "draft")._l10n_ar_get_wrong_afip_dates():
+            by_date[last_date] |= move
+        moves = self.browse()
+        for last_date, date_moves in by_date.items():
+            date_moves.invoice_date = last_date
+            moves |= date_moves
+        moves.action_post()
+        return {"type": "ir.actions.client", "tag": "soft_reload"}
+
     def _post(self, soft=True):
         """Be able to validate electronic vendor bills that are type ARCA POS"""
+        # l10n_ar_edi numbers and sends documents in recordset order, which comes as 'date desc' from
+        # the batch wizard: ARCA would reject (10016) every document after a later-dated one.
+        if len(self) > 1 and any(move.journal_id.l10n_ar_afip_ws for move in self):
+            today = fields.Date.context_today(self)
+            self = self.sorted(lambda x: (x.invoice_date or today, x.id))
         purchase_ar_edi_invoices = self.filtered(
             lambda x: x.journal_id.type == "purchase" and x.journal_id.l10n_ar_is_pos and x.journal_id.l10n_ar_afip_ws
         )
@@ -300,4 +409,5 @@ class AccountMove(models.Model):
                     )
                 )
 
+        self._l10n_ar_check_afip_date_order()
         return super().action_post()

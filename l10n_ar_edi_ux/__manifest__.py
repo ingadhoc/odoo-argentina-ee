@@ -16,6 +16,7 @@
         "account_base_import",
     ],
     "data": [
+        "data/ir_actions_server.xml",
         "wizards/res_partner_update_from_padron_wizard_view.xml",
         "wizards/l10n_ar_arca_connection_wizard_view.xml",
         "wizards/l10n_ar_arca_journal_wizard_view.xml",
