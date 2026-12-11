@@ -16,8 +16,7 @@
         "hr_payroll_holidays",
     ],
     "data": [
-        "security/ir.model.access.csv",
-        "security/l10n_ar_hr_payroll_security.xml",
+        "security/ir.access.csv",
         "data/l10n_ar_afip_code_data.xml",
         "report/report_payslip.xml",
         "data/hr_payslip_input_type_data.xml",

@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_l10n_ar_payroll_afip_code_user,l10n_ar.payroll.afip.code user,l10n_ar.payroll.afip.code,hr.group_hr_user,r,
+access_l10n_ar_payroll_afip_code_manager,l10n_ar.payroll.afip.code manager,l10n_ar.payroll.afip.code,hr_payroll.group_hr_payroll_manager,crud,
+access_l10n_ar_lsd_wizard,l10n_ar.lsd.wizard,l10n_ar.lsd.wizard,hr_payroll.group_hr_payroll_user,cru,
+access_l10n_ar_payroll_situation_user,l10n_ar.payroll.situation user,l10n_ar.payroll.situation,hr.group_hr_user,crud,
+l10n_ar_payroll_situation_company_rule,Employment status history: multi-company,l10n_ar.payroll.situation,,crud,"[('employee_id.company_id', 'in', company_ids)]"
+access_l10n_ar_payroll_family_user,l10n_ar.payroll.family user,l10n_ar.payroll.family,hr.group_hr_user,crud,
+l10n_ar_payroll_family_company_rule,Family data: multi-company,l10n_ar.payroll.family,,crud,"[('employee_id.company_id', 'in', company_ids)]"
+access_l10n_ar_payroll_slip_situation_user,l10n_ar.payroll.slip.situation user,l10n_ar.payroll.slip.situation,hr_payroll.group_hr_payroll_user,crud,
+l10n_ar_payroll_slip_situation_company_rule,Payslip employment status: multi-company,l10n_ar.payroll.slip.situation,,crud,"[('payslip_id.company_id', 'in', company_ids)]"
