@@ -5,9 +5,9 @@
         <field name="model">hr.payslip</field>
         <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='input_line_ids']/list/field[@name='amount']" position="after">
-                <field name="l10n_ar_quantity" optional="show" column_invisible="parent.country_code != 'AR'"/>
-                <field name="l10n_ar_unit" optional="show" column_invisible="parent.country_code != 'AR'"/>
+            <xpath expr="//field[@name='input_line_ids']/form//field[@name='amount']" position="after">
+                <field name="l10n_ar_quantity" invisible="parent.country_code != 'AR'"/>
+                <field name="l10n_ar_unit" invisible="parent.country_code != 'AR'"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='quantity']" position="before">
                 <field name="l10n_ar_quantity" optional="hide" column_invisible="parent.country_code != 'AR'"/>
@@ -36,10 +36,11 @@
         <field name="model">hr.payslip.run</field>
         <field name="inherit_id" ref="hr_payroll.hr_payslip_run_form"/>
         <field name="arch" type="xml">
-            <field name="schedule_pay" position="after">
+            <xpath expr="//field[@name='date_end']/.." position="after">
+                <field name="country_code" invisible="1"/>
                 <field name="l10n_ar_payment_date" invisible="country_code != 'AR'"/>
                 <field name="l10n_ar_contribution_date" invisible="country_code != 'AR'"/>
-            </field>
+            </xpath>
         </field>
     </record>
 

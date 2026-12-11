@@ -1,7 +1,10 @@
-from base64 import b64encode
+from datetime import datetime, time, timedelta
 
+import stdnum.ar
 from odoo import fields, models
+from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
 from odoo.exceptions import UserError
+from odoo.tools import BinaryBytes
 
 
 def _amount(value):
@@ -38,7 +41,12 @@ class L10nArLsdWizard(models.TransientModel):
         self._check_time_off_situations(slips)
         self._check_lsd_codes(slips)
         period = max(slips.mapped("date_to"))
-        cuit = company.partner_id.l10n_ar_vat or ""
+        partner = company.partner_id
+        cuit = (
+            stdnum.ar.cuit.compact(partner.vat)
+            if partner.vat and partner.l10n_ar_afip_code == AR_CUIT_AFIP_CODE
+            else ""
+        )
         if len(cuit) != 11 or not cuit.isdigit():
             raise UserError(self.env._("The CUIT (11 digits) of %s is missing.", company.name))
         rows = [f"01{cuit}SJ{period:%Y%m}M{self.liquidation_number:05d}30{len(slips.employee_id):06d}"]
@@ -47,7 +55,7 @@ class L10nArLsdWizard(models.TransientModel):
         content = "\r\n".join(rows) + "\r\n"
         self.write(
             {
-                "lsd_file": b64encode(content.encode("latin-1", "replace")),
+                "lsd_file": BinaryBytes(content.encode("latin-1", "replace")),
                 "lsd_filename": f"LSD_{cuit}_{period:%Y%m}.txt",
             }
         )
@@ -77,25 +85,25 @@ class L10nArLsdWizard(models.TransientModel):
 
     def _check_time_off_situations(self, slips):
         """Time off whose work entry type has no employment status would go to the file as the history status."""
-        entries = (
-            self.env["hr.work.entry"]
+        # Validated time off; one day of margin for the time zones.
+        leaves = (
+            self.env["resource.calendar.leaves"]
             .sudo()
             .search(
                 [
-                    ("employee_id", "in", slips.employee_id.ids),
-                    ("state", "!=", "cancelled"),
-                    ("date", ">=", min(slips.mapped("date_from"))),
-                    ("date", "<=", max(slips.mapped("date_to"))),
-                    ("leave_id", "!=", False),
+                    ("resource_id", "in", slips.employee_id.resource_id.ids),
+                    ("holiday_id", "!=", False),
+                    ("date_from", "<", datetime.combine(max(slips.mapped("date_to")) + timedelta(days=2), time.min)),
+                    ("date_to", ">", datetime.combine(min(slips.mapped("date_from")) - timedelta(days=1), time.min)),
                     ("work_entry_type_id.l10n_ar_situation_id", "=", False),
                 ]
             )
         )
-        if entries:
+        if leaves:
             raise UserError(
                 self.env._(
                     "Set the employment status (AR) of these work entry types, used by time off in the period: %s",
-                    ", ".join(sorted(set(entries.work_entry_type_id.mapped("name")))),
+                    ", ".join(sorted(set(leaves.work_entry_type_id.mapped("name")))),
                 )
             )
 
@@ -104,7 +112,7 @@ class L10nArLsdWizard(models.TransientModel):
         if len(cuil) != 11:
             raise UserError(self.env._("The CUIL (11 digits) of %s is missing.", employee.name))
         job = (employee.job_title or employee.job_id.name or "")[:50]
-        cbu = employee.primary_bank_account_id.sanitized_acc_number or ""
+        cbu = employee.primary_bank_account_id.sanitized_account_number or ""
         if len(cbu) != 22 or not cbu.isdigit():
             raise UserError(self.env._("The CBU (22 digits) of %s is missing.", employee.name))
         rows = [

@@ -8,7 +8,6 @@
         <field name="name">Distribuidora SRL - Sueldos</field>
         <field name="is_company" eval="True"/>
         <field name="l10n_ar_afip_responsibility_type_id" ref="l10n_ar.res_IVARI"/>
-        <field name="l10n_latam_identification_type_id" ref="l10n_ar.it_cuit"/>
         <field name="vat">30712345671</field>
         <field name="street">Av. Pellegrini 1500</field>
         <field name="city">Rosario</field>

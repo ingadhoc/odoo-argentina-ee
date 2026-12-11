@@ -1,7 +1,8 @@
 import math
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
+import pytz
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from odoo import Command, api, fields, models
@@ -56,13 +57,19 @@ class HrPayslip(models.Model):
             ]
         return res
 
-    def _get_payslip_lines(self):
+    def _get_payslip_line_name(self, localdict, rule, input_line=None):
+        # The line shows the description of its input alone, not "Rule - Description".
+        if self.struct_id.l10n_ar_kind and input_line:
+            return localdict["result_name"] or input_line.name or rule.name
+        return super()._get_payslip_line_name(localdict, rule, input_line=input_line)
+
+    def _get_payslip_lines(self, force_categories_by_code=None):
         """Carry the quantity and unit of each input to its payslip line, for the payslip and the payroll book.
 
         Odoo makes one line per input of a transcribed concept, in the order of the inputs, so they are matched
         by code and position.
         """
-        line_vals = super()._get_payslip_lines()
+        line_vals = super()._get_payslip_lines(force_categories_by_code=force_categories_by_code)
         inputs_by_slip_code = defaultdict(list)
         for line in self.input_line_ids:
             inputs_by_slip_code[line.payslip_id.id, line.code].append(line)
@@ -78,30 +85,42 @@ class HrPayslip(models.Model):
     def _l10n_ar_compute_situations(self):
         """Return (situation, start day) for each change in the period.
 
-        Each day takes the employee history, or active when the history has nothing for it; a work entry whose
-        type has an employment status replaces it.
+        Each working day takes the employee history, or active when the history has nothing for it; time off
+        whose type has an employment status replaces it, unless a public holiday falls on that day.
         """
         self.ensure_one()
         employee = self.employee_id.sudo()
         active = self.env.ref("l10n_ar_hr_payroll_base.afip_code_situation_8")
+        calendar = self.version_id.sudo().resource_calendar_id or employee.resource_calendar_id
+        tz = pytz.timezone(self.version_id.sudo().tz or employee.tz or "UTC")
         # Payroll users may lack Time Off rights; the status must come out anyway.
-        work_entries = (
-            self.env["hr.work.entry"]
+        leaves = (
+            self.env["resource.calendar.leaves"]
             .sudo()
             .search(
                 [
-                    ("employee_id", "=", employee.id),
-                    ("state", "!=", "cancelled"),
-                    ("date", ">=", self.date_from),
-                    ("date", "<=", self.date_to),
+                    ("date_from", "<", datetime.combine(self.date_to + timedelta(days=2), time.min)),
+                    ("date_to", ">", datetime.combine(self.date_from - timedelta(days=1), time.min)),
+                    "|",
+                    "&",
+                    ("resource_id", "=", employee.resource_id.id),
                     ("work_entry_type_id.l10n_ar_situation_id", "!=", False),
+                    "&",
+                    ("resource_id", "=", False),
+                    ("calendar_id", "in", [False, calendar.id]),
                 ],
-                order="date",
+                order="date_from",
             )
         )
         by_day = {}
-        for entry in work_entries:
-            by_day.setdefault(entry.date, entry.work_entry_type_id.l10n_ar_situation_id)
+        # Public holidays first, as the work entries were generated.
+        for leave in leaves.sorted(lambda l: bool(l.resource_id)):
+            day = pytz.utc.localize(leave.date_from).astimezone(tz).date()
+            last = pytz.utc.localize(leave.date_to).astimezone(tz).date()
+            while day <= last:
+                if self.date_from <= day <= self.date_to and (not calendar or calendar._works_on_date(day)):
+                    by_day.setdefault(day, leave.work_entry_type_id.l10n_ar_situation_id)
+                day += timedelta(days=1)
         situations = []
         day = self.date_from
         while day <= self.date_to:
@@ -121,8 +140,8 @@ class HrPayslip(models.Model):
     def _l10n_ar_lines(self, category_codes):
         return self.line_ids.filtered(
             lambda l: l.total
-            and l.salary_rule_id.appears_on_payslip
-            and (l.category_id.code in category_codes or l.category_id.parent_id.code in category_codes)
+            and l.salary_rule_id.appears_on_payslip != "never"
+            and set(category_codes) & set((l.category_ids | l.category_ids.parent_id).mapped("code"))
         )
 
     def _l10n_ar_total(self, category_codes):
@@ -200,12 +219,12 @@ class HrPayslip(models.Model):
                 vals["partner_id"] = self.employee_id.work_contact_id.id
         return vals_list
 
-    def _get_existing_lines(self, line_ids, line, account_id, debit, credit):
-        existing = super()._get_existing_lines(line_ids, line, account_id, debit, credit)
+    def _check_debit_credit_tags(self, line_vals, line, account_id):
+        # Odoo merges the batch lines by name and account: keep the payable line of each employee apart.
         if self.company_id.batch_payroll_move_lines and line.salary_rule_id.employee_move_line:
-            partner_id = self.employee_id.work_contact_id.id
-            return (vals for vals in existing if vals["partner_id"] == partner_id)
-        return existing
+            if line_vals["partner_id"] != self.employee_id.work_contact_id.id:
+                return False
+        return super()._check_debit_credit_tags(line_vals, line, account_id)
 
 
 class L10nArPayrollSlipSituation(models.Model):

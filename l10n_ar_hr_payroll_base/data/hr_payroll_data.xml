@@ -27,44 +27,36 @@
     <record id="work_entry_type_holiday" model="hr.work.entry.type">
         <field name="name">Public Holiday</field>
         <field name="code">LEAVE500</field>
-        <field name="is_leave" eval="True"/>
+        <field name="count_as">absence</field>
+        <field name="time_off_selectable" eval="False"/>
     </record>
     <record id="work_entry_type_vacation" model="hr.work.entry.type">
         <field name="name">Vacations</field>
         <field name="code">LEAVE720</field>
-        <field name="is_leave" eval="True"/>
+        <field name="count_as">absence</field>
         <field name="l10n_ar_situation_id" ref="afip_code_situation_13"/>
     </record>
     <record id="work_entry_type_unjustified" model="hr.work.entry.type">
         <field name="name">Unjustified Absence</field>
         <field name="code">LEAVE700</field>
-        <field name="is_leave" eval="True"/>
+        <field name="count_as">absence</field>
+        <field name="amount_rate">0.0</field>
     </record>
     <!-- Active on every update: archived, unpaid time off is paid as a worked day -->
-    <record id="hr_work_entry.work_entry_type_unpaid_leave" model="hr.work.entry.type">
+    <record id="hr_work_entry.generic_work_entry_type_unpaid_leave" model="hr.work.entry.type">
         <field name="active" eval="True"/>
         <field name="l10n_ar_situation_id" ref="afip_code_situation_1"/>
     </record>
-    <!-- Each company adjusts its time off types: loaded once -->
+    <!-- Each company adjusts its time off settings: loaded once -->
     <data noupdate="1">
-        <record id="leave_type_vacation" model="hr.leave.type">
-            <field name="name">Vacations</field>
-            <field name="work_entry_type_id" ref="work_entry_type_vacation"/>
-            <field name="requires_allocation" eval="True"/>
-            <field name="leave_validation_type">hr</field>
-            <field name="request_unit">day</field>
-            <field name="company_id" eval="False"/>
-            <field name="country_id" ref="base.ar"/>
-        </record>
-        <record id="leave_type_unjustified" model="hr.leave.type">
-            <field name="name">Unjustified Absence</field>
-            <field name="work_entry_type_id" ref="work_entry_type_unjustified"/>
-            <field name="requires_allocation" eval="False"/>
-            <field name="leave_validation_type">hr</field>
-            <field name="request_unit">day</field>
-            <field name="company_id" eval="False"/>
-            <field name="country_id" ref="base.ar"/>
-        </record>
+        <function model="hr.work.entry.type" name="write">
+            <value eval="[ref('work_entry_type_vacation')]"/>
+            <value eval="{'requires_allocation': True, 'leave_validation_type': 'hr', 'request_unit': 'day', 'unit_of_measure': 'day', 'country_id': ref('base.ar')}"/>
+        </function>
+        <function model="hr.work.entry.type" name="write">
+            <value eval="[ref('work_entry_type_unjustified')]"/>
+            <value eval="{'requires_allocation': False, 'leave_validation_type': 'hr', 'request_unit': 'day', 'unit_of_measure': 'day', 'country_id': ref('base.ar')}"/>
+        </function>
     </data>
 
     <!-- Structures: rule_ids is set empty to skip the generic default rules; the concepts are in hr_salary_rule_data.xml -->
@@ -82,8 +74,6 @@
         <field name="type_id" ref="structure_type_lct"/>
         <field name="country_id" ref="base.ar"/>
         <field name="rule_ids" eval="[]"/>
-        <field name="unpaid_work_entry_type_ids" eval="[(4, ref('work_entry_type_unjustified')), (4, ref('hr_work_entry.work_entry_type_unpaid_leave'))]"/>
-        <field name="input_line_type_ids" eval="[(4, ref('input_basic')), (4, ref('input_feriado')), (4, ref('input_plusvac')), (4, ref('input_ar_rem')), (4, ref('input_sac')), (4, ref('input_jub')), (4, ref('input_ley19032')), (4, ref('input_os')), (4, ref('input_ar_norem')), (4, ref('input_vng')), (4, ref('input_vngsac')), (4, ref('input_preav')), (4, ref('input_preavsac')), (4, ref('input_imd')), (4, ref('input_imdsac')), (4, ref('input_iatg')), (4, ref('input_gan')), (4, ref('hr_payroll.input_deduction')), (4, ref('hr_payroll.input_attachment_salary')), (4, ref('input_cjub')), (4, ref('input_cley19032')), (4, ref('input_cfne')), (4, ref('input_canssal')), (4, ref('input_cfam')), (4, ref('input_cos')), (4, ref('input_art')), (4, ref('input_artf')), (4, ref('input_scvo'))]"/>
     </record>
     <function model="hr.payroll.structure.type" name="write">
         <value eval="[ref('structure_type_lct')]"/>
@@ -99,7 +89,6 @@
         <field name="country_id" ref="base.ar"/>
         <field name="use_worked_day_lines" eval="False"/>
         <field name="rule_ids" eval="[]"/>
-        <field name="input_line_type_ids" eval="[(4, ref('input_basic')), (4, ref('input_feriado')), (4, ref('input_plusvac')), (4, ref('input_ar_rem')), (4, ref('input_sac')), (4, ref('input_jub')), (4, ref('input_ley19032')), (4, ref('input_os')), (4, ref('input_ar_norem')), (4, ref('input_vng')), (4, ref('input_vngsac')), (4, ref('input_preav')), (4, ref('input_preavsac')), (4, ref('input_imd')), (4, ref('input_imdsac')), (4, ref('input_iatg')), (4, ref('input_gan')), (4, ref('hr_payroll.input_deduction')), (4, ref('hr_payroll.input_attachment_salary')), (4, ref('input_cjub')), (4, ref('input_cley19032')), (4, ref('input_cfne')), (4, ref('input_canssal')), (4, ref('input_cfam')), (4, ref('input_cos')), (4, ref('input_art')), (4, ref('input_artf')), (4, ref('input_scvo'))]"/>
     </record>
     <record id="structure_final" model="hr.payroll.structure">
         <field name="name">LCT: Final Settlement</field>
@@ -110,7 +99,5 @@
         <field name="type_id" ref="structure_type_lct"/>
         <field name="country_id" ref="base.ar"/>
         <field name="rule_ids" eval="[]"/>
-        <field name="unpaid_work_entry_type_ids" eval="[(4, ref('work_entry_type_unjustified')), (4, ref('hr_work_entry.work_entry_type_unpaid_leave'))]"/>
-        <field name="input_line_type_ids" eval="[(4, ref('input_basic')), (4, ref('input_feriado')), (4, ref('input_plusvac')), (4, ref('input_ar_rem')), (4, ref('input_sac')), (4, ref('input_jub')), (4, ref('input_ley19032')), (4, ref('input_os')), (4, ref('input_ar_norem')), (4, ref('input_vng')), (4, ref('input_vngsac')), (4, ref('input_preav')), (4, ref('input_preavsac')), (4, ref('input_imd')), (4, ref('input_imdsac')), (4, ref('input_iatg')), (4, ref('input_gan')), (4, ref('hr_payroll.input_deduction')), (4, ref('hr_payroll.input_attachment_salary')), (4, ref('input_cjub')), (4, ref('input_cley19032')), (4, ref('input_cfne')), (4, ref('input_canssal')), (4, ref('input_cfam')), (4, ref('input_cos')), (4, ref('input_art')), (4, ref('input_artf')), (4, ref('input_scvo'))]"/>
     </record>
 </odoo>

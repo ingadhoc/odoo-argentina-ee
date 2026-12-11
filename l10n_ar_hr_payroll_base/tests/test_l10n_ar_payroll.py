@@ -1,5 +1,4 @@
 import re
-from base64 import b64decode
 
 from dateutil.relativedelta import MO, relativedelta
 from lxml import etree
@@ -43,7 +42,7 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             country=cls.env.ref("base.ar"),
             structure=cls.ar("structure_monthly"),
             structure_type=cls.ar("structure_type_lct"),
-            contract_fields={"wage": WAGE},
+            version_fields={"wage": WAGE},
             tz=TZ,
         )
         cls._setup_accounting()
@@ -77,7 +76,7 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
         structures.journal_id = cls.journal
         credit_by_code = {"ART": "base_art_a_pagar", "ARTF": "base_art_a_pagar", "SCVO": "base_seguro_de_vida_a_pagar"}
         for rule in structures.rule_ids:
-            category = rule.category_id.code
+            category = rule.category_ids.code
             if category in ("REM", "SAC", "NOREM", "INDEM"):
                 rule.account_debit = chart.ref("base_haberes_administrativos")
             elif rule.code == "NET":
@@ -89,10 +88,9 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
                 rule.account_credit = chart.ref(credit_by_code.get(rule.code, "base_suss_a_pagar"))
 
     def _input(self, code, amount, quantity=0.0, unit=False, name=False):
-        xmlid = "hr_payroll.input_deduction" if code == "DEDUCTION" else f"l10n_ar_hr_payroll_base.input_{code.lower()}"
         return Command.create(
             {
-                "input_type_id": self.env.ref(xmlid).id,
+                "salary_rule_id": self.ar(f"rule_{code.lower()}").id,
                 "amount": amount,
                 "l10n_ar_quantity": quantity,
                 "l10n_ar_unit": unit,
@@ -122,7 +120,8 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
                 "l10n_ar_payment_date": self.date_to + relativedelta(days=5),
             }
         )
-        run.generate_payslips(employee_ids=employees.ids)
+        run.action_assign_versions(employees.ids)
+        run._generate_payslips()
         return run
 
     def test_transcription(self):
@@ -170,14 +169,14 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             slip.input_line_ids = [self._input("GUARD", 3000.0)]
             slip.compute_sheet()
             daycare = slip.line_ids.filtered(lambda l: l.code == "GUARD")
-            self.assertEqual((daycare.total, daycare.category_id.code), (3000.0, "NOREM"))
+            self.assertEqual((daycare.total, daycare.category_ids.code), (3000.0, "NOREM"))
             self.assertEqual(slip.currency_id.compare_amounts(slip.net_wage, net + 3000.0), 0)
         with self.subTest("the rounding adds to the net as a non-remunerative concept"):
             net = slip.net_wage
             slip.input_line_ids = [self._input("REDONDEO", 0.34)]
             slip.compute_sheet()
             rounding = slip.line_ids.filtered(lambda l: l.code == "REDONDEO")
-            self.assertEqual((rounding.total, rounding.category_id.code), (0.34, "NOREM"))
+            self.assertEqual((rounding.total, rounding.category_ids.code), (0.34, "NOREM"))
             self.assertEqual(slip.currency_id.compare_amounts(slip.net_wage, net + 0.34), 0)
         with self.subTest("the printed payslip shows its own wage when it has one, else the employee record's"):
 
@@ -277,14 +276,14 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
         Vacations are mapped to code 12, so active, vacations and back to active make three lines on the payslip.
         """
         monday = self.date_from + relativedelta(day=8, weekday=MO)
-        vacation_type = self.ar("leave_type_vacation")
+        vacation_type = self.ar("work_entry_type_vacation")
         allocation = (
             self.env["hr.leave.allocation"]
             .sudo()
             .create(
                 {
                     "name": "Vacations",
-                    "holiday_status_id": vacation_type.id,
+                    "work_entry_type_id": vacation_type.id,
                     "employee_id": self.employee.id,
                     "number_of_days": 14,
                     "date_from": self.date_from + relativedelta(month=1, day=1),
@@ -292,8 +291,9 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             )
         )
         allocation.action_approve()
-        self._generate_leave(monday, monday + relativedelta(days=2), vacation_type)
-        self.employee.version_id.generate_work_entries(self.date_from, self.date_to)
+        self._generate_leave(
+            self.employee, monday, monday + relativedelta(days=2), vacation_type, create_allocation=False
+        )
         slip = self._create_run(self.employee).slip_ids
         slip.compute_sheet()
         wizard = self.env["l10n_ar.lsd.wizard"].create({})
@@ -333,7 +333,7 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
                     for day in (11, 12, 13, 14)
                 ]
         with self.subTest("time off of a type without employment status stops the payroll book"):
-            entry_type = vacation_type.work_entry_type_id.sudo()
+            entry_type = vacation_type.sudo()
             situation = entry_type.l10n_ar_situation_id
             entry_type.l10n_ar_situation_id = False
             with self.assertRaises(UserError):
@@ -355,9 +355,7 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
     def test_lsd_file(self):
         """The payroll book file takes the concepts, their units and the capped base as they were written."""
         company_partner = self.env.company.partner_id
-        company_partner.write(
-            {"l10n_latam_identification_type_id": self.env.ref("l10n_ar.it_cuit").id, "vat": "30711111111"}
-        )
+        company_partner.write({"vat": "30711111111"})
         run = self._create_run(self.employee)
         slip = run.slip_ids
         self._write_concepts(slip, {**CONCEPTS, "REDONDEO": (0.34, 0, False)})
@@ -371,17 +369,14 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
                 wizard.action_generate()
         for rule in slip.line_ids.salary_rule_id:
             rule.l10n_ar_lsd_code = rule.code
-        with self.subTest("the CUIL comes from the SSN number when the identification number is empty"):
-            employee = self.employee.sudo()
-            employee.write({"identification_id": False, "ssnid": "20.30123456.3"})
-            self.assertEqual(employee._l10n_ar_cuil(), "20301234563")
-            employee.write({"identification_id": "20-30123456-3", "ssnid": False})
+        with self.subTest("the CUIL takes the digits of the identification number"):
+            self.assertEqual(self.employee.sudo()._l10n_ar_cuil(), "20301234563")
         with self.subTest("without the CBU the file is not generated"):
             with self.assertRaises(UserError):
                 wizard.action_generate()
         # Spaces on purpose: the file takes the sanitized number.
         bank_account = self.env["res.partner.bank"].create(
-            {"acc_number": "28505909 40090418135201", "partner_id": self.employee.work_contact_id.id}
+            {"account_number": "28505909 40090418135201", "partner_id": self.employee.work_contact_id.id}
         )
         self.employee.sudo().bank_account_ids = [Command.link(bank_account.id)]
         with self.subTest("without the CUIT of the company the file is not generated"):
@@ -400,7 +395,7 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             {"l10n_ar_lsd_code": "sue1", "l10n_ar_lsd_code_second_half": "sue2"}
         )
         wizard.action_generate()
-        rows = b64decode(wizard.lsd_file).decode("latin-1").split("\r\n")
+        rows = wizard.lsd_file.content.decode("latin-1").split("\r\n")
         with self.subTest("each record type has the fixed length of its layout"):
             lengths = {}
             for row in filter(None, rows):
@@ -435,7 +430,7 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             wizard.action_generate()
             netted = [
                 row
-                for row in b64decode(wizard.lsd_file).decode("latin-1").split("\r\n")
+                for row in wizard.lsd_file.content.decode("latin-1").split("\r\n")
                 if row.startswith("03") and row[13:23].strip() == "varios"
             ]
             self.assertEqual([row[29:45] for row in netted], [f"{999966:015d}D"])

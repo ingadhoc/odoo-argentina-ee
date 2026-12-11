@@ -13,13 +13,11 @@
     "depends": [
         "l10n_ar",
         "hr_payroll_account",
-        "hr_payroll_holidays",
     ],
     "data": [
         "security/ir.access.csv",
         "data/l10n_ar_afip_code_data.xml",
         "report/report_payslip.xml",
-        "data/hr_payslip_input_type_data.xml",
         "data/hr_payroll_data.xml",
         "data/hr_salary_rule_data.xml",
         "data/mail_template_data.xml",
