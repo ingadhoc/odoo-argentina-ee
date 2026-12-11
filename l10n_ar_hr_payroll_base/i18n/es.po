@@ -1,0 +1,1276 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ar_hr_payroll_base
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 15:31+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == 0) ? 1 : 2);\n"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_employee.py:0
+msgid ""
+"%(employee)s can have at most three employment status changes per month."
+msgstr ""
+"%(employee)s puede tener como máximo tres cambios de situación de revista "
+"por mes."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "%s has more than three employment status changes in the period."
+msgstr "%s tiene más de tres cambios de situación de revista en el período."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid ""
+"%s has no employment status on the payslip: set the employee history and "
+"recompute it."
+msgstr "%s no tiene situación de revista en el recibo: cargá el historial del empleado y recalculá el recibo."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.actions.report,print_report_name:l10n_ar_hr_payroll_base.action_report_payslip_ar
+msgid ""
+"'Payslip - %s - %s' % (object.employee_id.name, "
+"object.date_to.strftime('%m-%Y'))"
+msgstr ""
+"'Recibo - %s - %s' % (object.employee_id.name, "
+"object.date_to.strftime('%m-%Y'))"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:mail.template,body_html:l10n_ar_hr_payroll_base.mail_template_payslip_ar
+msgid ""
+"<div style=\"font-size: 14px;\">\n"
+"    Hello <t t-out=\"object.employee_id.name\"></t>,<br><br>\n"
+"    Please find attached your payslip for the period <t t-out=\"object.date_to.strftime('%m/%Y')\"></t>.<br><br>\n"
+"    Best regards,<br>\n"
+"    <t t-out=\"object.company_id.name\"></t>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div style=\"font-size: 14px;\">\n"
+"    Hola <t t-out=\"object.employee_id.name\"></t>,<br><br>\n"
+"    Adjuntamos su recibo de sueldo del período <t t-out=\"object.date_to.strftime('%m/%Y')\"></t>.<br><br>\n"
+"    Saludos cordiales,<br>\n"
+"    <t t-out=\"object.company_id.name\"></t>\n"
+"</div>\n"
+"        "
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "<strong>Receipt Law 20.744</strong>"
+msgstr "<strong>Recibo Ley 20.744</strong>"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.module.module,description:base.module_l10n_ar_hr_payroll_base
+msgid ""
+"=====================================\n"
+"Argentina - Sueldos: módulo base\n"
+"=====================================\n"
+"\n"
+".. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png\n"
+"    :target: https://odoo-community.org/page/development-status\n"
+"    :alt: Beta\n"
+".. |badge2| image:: https://img.shields.io/badge/licence-LGPL--3-blue.png\n"
+"    :target: http://www.gnu.org/licenses/lgpl-3.0-standalone.html\n"
+"    :alt: License: LGPL-3\n"
+".. |badge3| image:: https://img.shields.io/badge/github-ADHOC--SA-lightgray.png?logo=github\n"
+"    :target: https://github.com/ADHOC-SA/odoo-argentina-ee\n"
+"    :alt: ADHOC-SA/odoo-argentina-ee\n"
+"\n"
+"|badge1| |badge2| |badge3|\n"
+"\n"
+"Parte de Odoo de la liquidación de sueldos híbrida: los datos maestros del personal, el recibo, el asiento, los\n"
+"pagos y el libro de sueldos digital (LSD). **Odoo no calcula ningún importe.** El cálculo (sueldo, aportes,\n"
+"contribuciones, SAC, liquidación final y Ganancias) lo hace una skill de Tuqui, que lee los datos de Odoo y escribe\n"
+"los importes en el recibo.\n"
+"\n"
+"**Tabla de contenidos**\n"
+"\n"
+".. contents::\n"
+"   :local:\n"
+"\n"
+"Qué hay en Odoo\n"
+"===============\n"
+"\n"
+"* **Ficha del empleado** (pestaña **Libro de sueldos**): CUIL, legajo, fecha de antigüedad reconocida, códigos ARCA\n"
+"  (condición, actividad, modalidad de contratación, siniestrado, zona y obra social), historial de situación de revista\n"
+"  e historial de cónyuge e hijos a cargo.\n"
+"* **Catálogo de códigos ARCA** del LSD (Nómina > Configuración > Códigos ARCA).\n"
+"* **Situación de revista desde las ausencias:** cada tipo de entrada de trabajo puede llevar su situación de revista\n"
+"  (vacaciones = 12, licencia sin goce = 13). Al calcular el recibo, cada día laborable toma la del historial del\n"
+"  empleado, salvo que caiga en una ausencia aprobada o un feriado del calendario cuyo tipo tenga situación propia. El resultado queda en el recibo (pestaña\n"
+"  **Libro de sueldos**) y se puede corregir antes de validar.\n"
+"* **Tres estructuras** (mensual, SAC y liquidación final) con el catálogo de conceptos. Cada concepto es una sola regla,\n"
+"  compartida por las tres estructuras, que copia el importe de su entrada del recibo; solo ``GROSS`` y ``NET`` suman\n"
+"  categorías.\n"
+"* **Recibo** con el formato del art. 140 de la Ley 20.744 y el costo laboral, enviado por mail al validar el lote.\n"
+"* **Un asiento por lote**, con la línea de sueldos a pagar abierta por empleado, y la acción **Registrar pagos a\n"
+"  empleados** en el lote, que genera un pago por empleado.\n"
+"* **Libro de sueldos digital:** acción en el lote que genera el TXT.\n"
+"\n"
+"Contrato con la skill\n"
+"=====================\n"
+"\n"
+"Es lo que tiene que mantenerse estable entre versiones de Odoo para que la skill sirva a varias empresas.\n"
+"\n"
+"**Lo que lee:** la ficha del empleado (los campos de arriba, el sueldo y las fechas de la versión del empleado), las\n"
+"ausencias del período y los recibos de meses anteriores (por ejemplo, para el SAC o para los\n"
+"brutos de Ganancias).\n"
+"\n"
+"**Dónde escribe**, en cada recibo en borrador:\n"
+"\n"
+"#. Una **entrada** (``hr.payslip.input``) por concepto: la entrada apunta a la regla del concepto, que tiene su código\n"
+"   (``BASIC``, ``JUB``, ``GAN``, ``CJUB``...), el importe va **siempre positivo** y el signo lo pone la categoría (los descuentos\n"
+"   restan). En ``GAN``, un importe negativo es una devolución. Opcionales: la descripción (reemplaza el nombre del\n"
+"   concepto en el recibo), ``l10n_ar_quantity`` y ``l10n_ar_unit`` (días o porcentaje, para el recibo y el LSD).\n"
+"   Varias entradas del mismo concepto dan varias líneas.\n"
+"#. La **base imponible con tope** (``l10n_ar_contribution_base``), para el registro 04 del LSD.\n"
+"#. Después, **Calcular hoja**: arma las líneas a partir de las entradas y recalcula la situación de revista.\n"
+"\n"
+"Un concepto nuevo se agrega como una regla disponible en el recibo, en las estructuras que la usen, sin código Python.\n"
+"\n"
+"Configuración\n"
+"=============\n"
+"\n"
+"#. **Contabilidad > Ajustes de nómina:** activar el asiento agrupado por lote.\n"
+"#. **Cuentas de las reglas** (cada regla sirve a las tres estructuras):\n"
+"\n"
+"   * Conceptos remunerativos, no remunerativos e indemnizaciones: cuenta deudora de sueldos y jornales.\n"
+"   * ``NET``: cuenta acreedora de sueldos a pagar, conciliable. La regla ya viene con\n"
+"     \"Asignar empleado en la línea contable\".\n"
+"   * Descuentos (``JUB``, ``LEY19032``, ``OS``, ``GAN``, ``DEDUCTION``, ``ATTACH_SALARY``): tienen importe negativo,\n"
+"     así que van con **cuenta deudora** igual a cargas sociales a pagar u otro pasivo.\n"
+"   * Contribuciones: cuenta deudora de cargas sociales (gasto) y cuenta acreedora de cargas sociales a pagar.\n"
+"\n"
+"#. **Tipos de entrada de trabajo:** la situación de revista de los que la cambian (por ejemplo, licencias). Ahí también\n"
+"   se configuran como ausencia (asignación, validación, unidad); vacaciones y ausencia injustificada vienen cargadas.\n"
+"#. **Empleado:** los datos de la pestaña **Libro de sueldos**, con el historial de situación de revista (hasta tres\n"
+"   cambios por mes) y el de cónyuge e hijos a cargo; la CBU en la cuenta bancaria del empleado.\n"
+"#. **Lote:** fecha de pago y fecha de pago de aportes; las dos salen en el recibo.\n"
+"\n"
+"Uso\n"
+"===\n"
+"\n"
+"Con datos demo, la instalación arma un caso completo: compañía **Distribuidora SRL - Sueldos** con plan contable RI,\n"
+"diario **Sueldos y Jornales**, empleado **Colaborador Adhoc** con dos feriados y tres días de vacaciones en septiembre\n"
+"de 2026, y el lote con los importes cargados como los carga la skill, validado, con su asiento publicado, el pago, el\n"
+"mail con el recibo y el TXT del libro de sueldos adjunto al lote.\n"
+"\n"
+"Pendiente: validar el TXT del libro de sueldos en el aplicativo de ARCA.\n"
+"\n"
+"Fuera de alcance: el cálculo de cualquier importe, convenios colectivos y firma de recibos.\n"
+"\n"
+"Créditos\n"
+"========\n"
+"\n"
+"Autores\n"
+"~~~~~~~\n"
+"\n"
+"* ADHOC SA\n"
+"\n"
+"Contribuidores\n"
+"~~~~~~~~~~~~~~\n"
+"\n"
+"* ADHOC SA <info@adhoc.com.ar>\n"
+"\n"
+"Mantenedores\n"
+"~~~~~~~~~~~~\n"
+"\n"
+"Este módulo es mantenido por ADHOC SA.\n"
+"\n"
+".. image:: https://www.adhoc.com.ar/logo.png\n"
+"   :alt: ADHOC SA\n"
+"   :target: https://www.adhoc.com.ar\n"
+"\n"
+"ADHOC SA es una empresa argentina especializada en desarrollo de soluciones Odoo.\n"
+msgstr ""
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_canssal
+msgid "ANSSAL"
+msgstr "ANSSAL"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.actions.act_window,name:l10n_ar_hr_payroll_base.action_l10n_ar_payroll_afip_code
+#: model:ir.ui.menu,name:l10n_ar_hr_payroll_base.menu_l10n_ar_payroll_afip_code
+msgid "ARCA Codes"
+msgstr "Códigos ARCA"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_l10n_ar_payroll_afip_code
+msgid "ARCA code for the digital payroll book"
+msgstr "Código ARCA para libro de sueldos digital"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip.py:0
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_art
+msgid "ART"
+msgstr "ART"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_artf
+msgid "ART Fixed Fee"
+msgstr "ART cuota fija"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_activity_id
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_afip_code__type__2
+msgid "Activity"
+msgstr "Actividad"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "All batches must belong to the same company."
+msgstr "Todos los lotes tienen que ser de la misma compañía."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "All payslips must belong to the same month."
+msgstr "Todos los recibos tienen que ser del mismo mes."
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Amount"
+msgstr "Monto"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Amount in words:"
+msgstr "Son pesos:"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.module.module,shortdesc:base.module_l10n_ar_hr_payroll_base
+msgid "Argentina - Payroll Base"
+msgstr "Argentina - Sueldos: módulo base"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_l10n_ar_payroll_demo
+msgid "Argentine payroll demo"
+msgstr "Demo de sueldos de Argentina"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_seniority_date
+msgid "Base for seniority. If empty, the contract start date is used."
+msgstr "Base para la antigüedad. Si está vacía se usa el inicio del contrato."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_basic
+msgid "Basic Salary"
+msgstr "Sueldo básico"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__run_ids
+msgid "Batches"
+msgstr "Lotes"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "C.U.I.T."
+msgstr "C.U.I.T."
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "CBU for salary deposit:"
+msgstr "CBU para depósito de haberes:"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_employee_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "CUIL"
+msgstr "CUIL"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip__l10n_ar_contribution_base
+msgid "Capped Contribution Base"
+msgstr "Base imponible con tope"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_casualty_id
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_afip_code__type__4
+msgid "Casualty"
+msgstr "Siniestrado"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_family__kind__children
+msgid "Children"
+msgstr "Hijos"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.l10n_ar_lsd_wizard_view_form
+msgid "Close"
+msgstr "Cerrar"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__code
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Code"
+msgstr "Código"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_res_company
+msgid "Company"
+msgstr "Empresa"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_salary_rule__l10n_ar_lsd_code_second_half
+msgid ""
+"Concept code in the digital payroll book for payslips from July to December,"
+" when it differs from the LSD Code (e.g. the SAC of each semester). If "
+"empty, the LSD Code is used."
+msgstr "Código del concepto en el libro de sueldos digital para los recibos de julio a diciembre, cuando difiere del Código LSD (por ejemplo, el SAC de cada semestre). Si está vacío, se usa el Código LSD."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_salary_rule__l10n_ar_lsd_code
+msgid ""
+"Concept code in the digital payroll book, as set up in the employer's "
+"account in ARCA. Required to generate the file when the rule has amounts in "
+"the period."
+msgstr "Código del concepto en el libro de sueldos digital, tal como está configurado en la cuenta del empleador en ARCA. Es obligatorio para generar el archivo cuando la regla tiene importes en el período."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_condition_id
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_afip_code__type__1
+msgid "Condition"
+msgstr "Condición"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:res.company,pay_later_label:l10n_ar_hr_payroll_base.demo_company_distribuidora
+msgid "Confirm"
+msgstr "Confirmar"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Contributions Paid On"
+msgstr "F. pago aportes"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_run__l10n_ar_contribution_date
+msgid "Contributions Payment Date"
+msgstr "Fecha de pago de aportes"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__create_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__create_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__create_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__create_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__create_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__create_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__create_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__create_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_payslip_run__l10n_ar_contribution_date
+msgid "Date of the last social security deposit, shown on the payslip."
+msgstr "Fecha del último depósito de aportes, se informa en el recibo."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_guard
+msgid "Daycare Reimbursement"
+msgstr "Reintegro por guardería"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__hr_payslip_input__l10n_ar_unit__d
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__hr_payslip_line__l10n_ar_unit__d
+msgid "Days"
+msgstr "Días"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__res_company__l10n_ar_employer_type__8
+msgid "Decree 1212/03 - AFA clubs"
+msgstr "Decreto 1212/03 - Clubes AFA"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__res_company__l10n_ar_employer_type__4
+msgid "Decree 814/01, art. 2 sub. A"
+msgstr "Decreto 814/01, art. 2 inc. A"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__res_company__l10n_ar_employer_type__1
+msgid "Decree 814/01, art. 2 sub. B"
+msgstr "Decreto 814/01, art. 2 inc. B"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_deduction
+msgid "Deduction"
+msgstr "Deducción"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Deductions"
+msgstr "Descuentos"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Deductions:"
+msgstr "Descuentos:"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__children_count
+msgid "Dependent Children"
+msgstr "Hijos a cargo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__dependent
+msgid "Dependent Spouse"
+msgstr "Cónyuge a cargo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Detail"
+msgstr "Detalle"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.actions.act_window,name:l10n_ar_hr_payroll_base.action_l10n_ar_lsd_wizard
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.l10n_ar_lsd_wizard_view_form
+msgid "Digital Payroll Book"
+msgstr "Libro de sueldos digital"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_l10n_ar_lsd_wizard
+msgid "Digital payroll book"
+msgstr "Libro de sueldos digital"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payroll_structure__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_input__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_line__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_run__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_salary_rule__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_work_entry_type__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_demo__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__display_name
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_res_company__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_employee
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__employee_id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__employee_id
+msgid "Employee"
+msgstr "Empleado"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Employee Signature"
+msgstr "Firma empleado"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_payslip__l10n_ar_contribution_base
+msgid ""
+"Employee contribution base after the legal cap, for record 04 of the digital"
+" payroll book. Written by whoever computes the payslip: Odoo does not "
+"compute it."
+msgstr "Base de aportes del empleado con el tope legal aplicado, para el registro 04 del libro de sueldos digital. La escribe quien calcula el recibo: Odoo no la calcula."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.module.module,summary:base.module_l10n_ar_hr_payroll_base
+msgid ""
+"Employee master data, payslip, journal entry, payments and digital payroll "
+"book; the amounts are computed outside Odoo"
+msgstr ""
+"Datos maestros del personal, recibo, asiento, pagos y libro de sueldos "
+"digital; los importes se calculan fuera de Odoo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Employee:"
+msgstr "Trabajador:"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Employer Contributions Subtotal"
+msgstr "Subtotal contribuciones empleador"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Employer Cost Breakdown"
+msgstr "Composición del costo empleador"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_cos
+msgid "Employer Health Insurance"
+msgstr "Contribución obra social"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_cley19032
+msgid "Employer Law 19.032"
+msgstr "Contribución ley 19.032"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_cjub
+msgid "Employer Retirement"
+msgstr "Contribución jubilación"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Employer Signature"
+msgstr "Firma empleador"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_res_company__l10n_ar_employer_type
+msgid "Employer Type (LSD)"
+msgstr "Tipo de empleador (LSD)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Employer:"
+msgstr "Empleador:"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip__l10n_ar_situation_line_ids
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__situation_id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__situation_id
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_afip_code__type__6
+msgid "Employment Status"
+msgstr "Situación de revista"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_work_entry_type__l10n_ar_situation_id
+msgid "Employment Status (AR)"
+msgstr "Situación de revista (AR)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_situation_ids
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_employee_view_form
+msgid "Employment Status History"
+msgstr "Historial de situación de revista"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_l10n_ar_payroll_situation
+msgid "Employment status history (digital payroll book)"
+msgstr "Historial de situación de revista (libro de sueldos digital)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_l10n_ar_payroll_slip_situation
+msgid "Employment status of a payslip (digital payroll book)"
+msgstr "Situación de revista de un recibo (libro de sueldos digital)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_payslip__l10n_ar_situation_line_ids
+msgid ""
+"Employment status of each part of the period, for the digital payroll book. "
+"Recomputed with the payslip from the employee history and the work entries; "
+"it can be edited before validating."
+msgstr "Situación de revista de cada parte del período, para el libro de sueldos digital. Se recalcula con el recibo a partir del historial del empleado y de las entradas de trabajo; se puede editar antes de validar."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_work_entry_type__l10n_ar_situation_id
+msgid ""
+"Employment status of the days with this work entry, for the digital payroll "
+"book. If empty, those days keep the status of the employee history, and time"
+" off of this type stops the digital payroll book."
+msgstr "Situación de revista de los días con esta entrada de trabajo, para el libro de sueldos digital. Si está vacía, esos días mantienen la situación del historial del empleado, y una ausencia de este tipo frena el libro de sueldos digital."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_cfam
+msgid "Family Allowances"
+msgstr "Asignaciones familiares"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_family_ids
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_employee_view_form
+msgid "Family Information"
+msgstr "Información familiar"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_l10n_ar_payroll_family
+msgid "Family information history (digital payroll book)"
+msgstr "Historial de información familiar (libro de sueldos digital)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__lsd_file
+msgid "File"
+msgstr "Archivo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "File No."
+msgstr "Nº legajo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_file_number
+msgid "File Number"
+msgstr "Legajo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.payroll.structure,payslip_name:l10n_ar_hr_payroll_base.structure_final
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__hr_payroll_structure__l10n_ar_kind__final
+msgid "Final Settlement"
+msgstr "Liquidación final"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__date_from
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__date_from
+msgid "From"
+msgstr "Desde"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__day
+msgid "From Day"
+msgstr "Desde el día"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Full Name"
+msgstr "Apellido y nombres"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.l10n_ar_lsd_wizard_view_form
+msgid "Generate File"
+msgstr "Generar archivo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Gross Salary"
+msgstr "Sueldo bruto"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_os
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_health_insurance_id
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_afip_code__type__7
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Health Insurance"
+msgstr "Obra social"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip.py:0
+msgid "Health insurance"
+msgstr "Obra social"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_modality_id
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_afip_code__type__3
+msgid "Hiring Modality"
+msgstr "Modalidad de contratación"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid ""
+"I received the amount of this settlement as payment of my remuneration for "
+"the stated period, and its duplicate, in accordance with current law."
+msgstr ""
+"Recibí el importe de esta liquidación en pago de mi remuneración "
+"correspondiente al período indicado y duplicado de la misma conforme a la "
+"ley vigente."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payroll_structure__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_input__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_line__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_run__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_salary_rule__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_work_entry_type__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_demo__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__id
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_gan
+msgid "Income Tax Withholding"
+msgstr "Retención de Ganancias"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Job Category"
+msgstr "Categoría laboral"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.payroll.structure.type,name:l10n_ar_hr_payroll_base.structure_type_lct
+msgid "LCT fuera de convenio"
+msgstr ""
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.payroll.structure,name:l10n_ar_hr_payroll_base.structure_final
+msgid "LCT: Final Settlement"
+msgstr "LCT: Liquidación final"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.payroll.structure,name:l10n_ar_hr_payroll_base.structure_monthly
+msgid "LCT: Monthly"
+msgstr "LCT: Mensual"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.payroll.structure,name:l10n_ar_hr_payroll_base.structure_sac
+msgid "LCT: SAC"
+msgstr "LCT: Aguinaldo (SAC)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_salary_rule__l10n_ar_lsd_code
+msgid "LSD Code"
+msgstr "Código LSD"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_salary_rule__l10n_ar_lsd_code_second_half
+msgid "LSD Code (2nd Half)"
+msgstr "Código LSD (2º semestre)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__write_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__write_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__write_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__write_uid
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__write_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__write_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__write_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_situation__write_date
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_ley19032
+msgid "Law 19.032"
+msgstr "Ley 19.032"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip.py:0
+msgid "Life insurance"
+msgstr "Seguro de vida"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__lsd_filename
+msgid "Lsd Filename"
+msgstr "Nombre del archivo LSD"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_scvo
+msgid "Mandatory Life Insurance"
+msgstr "Seguro de vida obligatorio"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Month"
+msgstr "Mes"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_imd
+msgid "Month of Dismissal Integration"
+msgstr "Integración mes de despido"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__hr_payroll_structure__l10n_ar_kind__monthly
+msgid "Monthly"
+msgstr "Mensual"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_cfne
+msgid "National Employment Fund"
+msgstr "Fondo Nacional de Empleo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_net
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Net Salary"
+msgstr "Sueldo neto"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_ar_norem
+#: model:hr.salary.rule.category,name:l10n_ar_hr_payroll_base.category_norem
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Non-remunerative"
+msgstr "No remunerativo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Non-remunerative:"
+msgstr "No remunerativo:"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_situation_ids
+msgid ""
+"Only the changes of employment status: without a line, the employee is "
+"active (code 1)."
+msgstr "Solo los cambios de situación de revista: sin ninguna línea, el empleado está activo (código 1)."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_ar_rem
+msgid "Other Remunerative"
+msgstr "Otros remunerativos"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip.py:0
+msgid "PAMI"
+msgstr "PAMI"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_payslip_run
+msgid "Pay Run"
+msgstr "Periodo de nómina"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_payslip
+msgid "Pay Slip"
+msgstr "Recibo de nómina"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:res.company,pay_now_label:l10n_ar_hr_payroll_base.demo_company_distribuidora
+msgid "Pay now"
+msgstr "Pagar ahora"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_run__l10n_ar_payment_date
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Payment Date"
+msgstr "Fecha de pago"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_preav
+msgid "Payment in Lieu of Notice"
+msgstr "Indemnización sustitutiva de preaviso"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_employee_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_payslip_view_form
+msgid "Payroll Book"
+msgstr "Libro de sueldos"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:mail.template,name:l10n_ar_hr_payroll_base.mail_template_payslip_ar
+msgid "Payroll: Payslip (AR)"
+msgstr "Nómina: recibo de sueldo (AR)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_slip_situation__payslip_id
+msgid "Payslip"
+msgstr "Recibo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.actions.report,name:l10n_ar_hr_payroll_base.action_report_payslip_ar
+msgid "Payslip (AR)"
+msgstr "Recibo de sueldo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_payslip_input
+msgid "Payslip Input"
+msgstr "Entrada de recibo de nómina"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_payslip_line
+msgid "Payslip Line"
+msgstr "Línea de recibo de nómina"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip__l10n_ar_wage
+msgid "Payslip Wage"
+msgstr "Sueldo del recibo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:mail.template,subject:l10n_ar_hr_payroll_base.mail_template_payslip_ar
+msgid ""
+"Payslip {{ object.date_to.strftime('%m/%Y') }} - {{ object.employee_id.name "
+"}}"
+msgstr ""
+"Recibo de sueldo {{ object.date_to.strftime('%m/%Y') }} - "
+"{{ object.employee_id.name }}"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__hr_payslip_input__l10n_ar_unit__%
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__hr_payslip_line__l10n_ar_unit__%
+msgid "Percentage"
+msgstr "Porcentaje"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Place of Payment"
+msgstr "Lugar de pago"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__res_company__l10n_ar_employer_type__7
+msgid "Private education"
+msgstr "Enseñanza privada"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_feriado
+#: model:hr.work.entry.type,name:l10n_ar_hr_payroll_base.work_entry_type_holiday
+msgid "Public Holiday"
+msgstr "Feriado"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__res_company__l10n_ar_employer_type__0
+msgid "Public administration"
+msgstr "Administración pública"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_input__l10n_ar_quantity
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_line__l10n_ar_quantity
+msgid "Quantity (AR)"
+msgstr "Cantidad (AR)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_seniority_date
+msgid "Recognized Start Date"
+msgstr "Fecha de ingreso reconocida"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.actions.server,name:l10n_ar_hr_payroll_base.action_l10n_ar_register_payments
+msgid "Register Employee Payments"
+msgstr "Registrar pagos a empleados"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule.category,name:l10n_ar_hr_payroll_base.category_rem
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Remunerative"
+msgstr "Remunerativo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_gross
+msgid "Remunerative Gross"
+msgstr "Bruto remunerativo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Remunerative:"
+msgstr "Remunerativo:"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_jub
+msgid "Retirement"
+msgstr "Jubilación"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_redondeo
+msgid "Rounding"
+msgstr "Redondeo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule.category,name:l10n_ar_hr_payroll_base.category_sac
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__hr_payroll_structure__l10n_ar_kind__sac
+msgid "SAC"
+msgstr "SAC"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_imdsac
+msgid "SAC on Month of Dismissal Integration"
+msgstr "SAC s/ integración mes de despido"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_preavsac
+msgid "SAC on Notice"
+msgstr "SAC s/ preaviso"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_vngsac
+msgid "SAC on Unused Vacations"
+msgstr "SAC s/ vacaciones no gozadas"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Salary"
+msgstr "Sueldo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Salary Breakdown"
+msgstr "Composición salarial"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Salary Breakdown Detail"
+msgstr "Detalle de la composición salarial"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_salary_rule
+msgid "Salary Rule"
+msgstr "Regla salarial"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_payroll_structure
+msgid "Salary Structure"
+msgstr "Estructura salarial"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Seniority"
+msgstr "Antigüedad"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_iatg
+msgid "Seniority Severance"
+msgstr "Indemnización por antigüedad"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "Set the LSD code of these salary rules, used in the period: %s"
+msgstr "Completá el código LSD de estas reglas salariales, que tienen importes en el período: %s"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid ""
+"Set the employment status (AR) of these work entry types, used by time off "
+"in the period: %s"
+msgstr "Completá la situación de revista (AR) de estos tipos de entrada de trabajo, que usan ausencias del período: %s"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "Set the payment date on the batch."
+msgstr "Cargá la fecha de pago en el lote."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payroll_structure__l10n_ar_kind
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip__l10n_ar_kind
+msgid "Settlement Kind (AR)"
+msgstr "Tipo de liquidación (AR)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_lsd_wizard__liquidation_number
+msgid "Settlement Number"
+msgstr "Número de liquidación"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule.category,name:l10n_ar_hr_payroll_base.category_indem
+msgid "Severance"
+msgstr "Indemnizaciones"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip.py:0
+msgid "Social security"
+msgstr "Seguridad social"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_family__kind__spouse
+msgid "Spouse"
+msgstr "Cónyuge"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Start Date"
+msgstr "Fecha de ingreso"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip.py:0
+msgid "Taxable salary"
+msgstr "Sueldo imponible"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__res_company__l10n_ar_employer_type__5
+msgid "Temporary services, art. 2 sub. A"
+msgstr "Servicios eventuales, art. 2 inc. A"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__res_company__l10n_ar_employer_type__2
+msgid "Temporary services, art. 2 sub. B"
+msgstr "Servicios eventuales, art. 2 inc. B"
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "The CBU (22 digits) of %s is missing."
+msgstr "Falta el CBU (22 dígitos) de %s."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "The CUIL (11 digits) of %s is missing."
+msgstr "Falta el CUIL (11 dígitos) de %s."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "The CUIT (11 digits) of %s is missing."
+msgstr "Falta el CUIT (11 dígitos) de %s."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid "The batches have no validated payslips."
+msgstr "Los lotes no tienen recibos validados."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/wizard/l10n_ar_lsd_wizard.py:0
+msgid ""
+"The capped contribution base of %s is missing: it is written with the "
+"payslip amounts."
+msgstr "Falta la base imponible con tope de %s: se carga junto con los importes del recibo."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip.py:0
+msgid "The day must be between 1 and 31."
+msgstr "El día tiene que estar entre 1 y 31."
+
+#. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip_run.py:0
+msgid ""
+"There are no pending salaries to pay. Check that the journal entry is posted"
+" and that the NET rule has a reconcilable credit account and \"Set employee "
+"on account line\"."
+msgstr ""
+"No hay sueldos a pagar pendientes. Revisá que el asiento esté publicado y "
+"que la regla NET tenga cuenta acreedora conciliable y \"Asignar empleado en "
+"la línea contable\"."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.payroll.structure,payslip_name:l10n_ar_hr_payroll_base.structure_sac
+msgid "Thirteenth Salary"
+msgstr "Aguinaldo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_sac
+msgid "Thirteenth Salary (SAC)"
+msgstr "Aguinaldo (SAC)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_work_entry_type
+msgid "Time Type"
+msgstr "Tipo de tiempo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Total ART Cost"
+msgstr "Total costo ART"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Total Employer Cost"
+msgstr "Costo total empleador"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Total Health Insurance"
+msgstr "Total obra social"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Total INSSJP Cost"
+msgstr "Total costo INSSJP"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Total Life Insurance Cost"
+msgstr "Total costo seguro de vida"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Total Social Security"
+msgstr "Total seguridad social"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_afip_code__type
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_l10n_ar_payroll_family__kind
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.l10n_ar_payroll_afip_code_view_search
+msgid "Type"
+msgstr "Tipo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_input__l10n_ar_unit
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip_line__l10n_ar_unit
+msgid "Unit (AR)"
+msgstr "Unidad (AR)"
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Units"
+msgstr "Unidades"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_payslip_input__l10n_ar_quantity
+msgid ""
+"Units shown next to the concept on the payslip and in the digital payroll "
+"book (days, percentage). Informative: the line amount is the input amount."
+msgstr "Unidades que se muestran junto al concepto en el recibo y en el libro de sueldos digital (días, porcentaje). Es informativo: el importe de la línea es el de la entrada."
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.work.entry.type,name:l10n_ar_hr_payroll_base.work_entry_type_unjustified
+msgid "Unjustified Absence"
+msgstr "Ausencia injustificada"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_vng
+msgid "Unused Vacations"
+msgstr "Vacaciones no gozadas"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_plusvac
+msgid "Vacation Bonus"
+msgstr "Plus vacacional"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.work.entry.type,name:l10n_ar_hr_payroll_base.work_entry_type_vacation
+msgid "Vacations"
+msgstr "Vacaciones"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_attach_salary
+msgid "Wage Garnishment"
+msgstr "Embargo"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,help:l10n_ar_hr_payroll_base.field_hr_payslip__l10n_ar_wage
+msgid ""
+"Wage shown on the printed payslip, when it differs from the wage of the "
+"employee record (e.g. a hybrid wage, paid partly as a salary category). "
+"Written by whoever computes the payslip."
+msgstr "Sueldo que se muestra en el recibo impreso, cuando difiere del sueldo de la ficha del empleado (por ejemplo, un sueldo híbrido, pagado en parte como categoría salarial). Lo escribe quien calcula el recibo."
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
+msgid "Year"
+msgstr "Año"
+
+#. module: l10n_ar_hr_payroll_base
+#: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__l10n_ar_zone_id
+#: model:ir.model.fields.selection,name:l10n_ar_hr_payroll_base.selection__l10n_ar_payroll_afip_code__type__5
+msgid "Zone"
+msgstr "Zona"
