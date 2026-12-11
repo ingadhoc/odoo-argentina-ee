@@ -26,11 +26,21 @@ class HrEmployee(models.Model):
     l10n_ar_zone_id = _afip_code("Zone", "5")
     l10n_ar_health_insurance_id = _afip_code("Health Insurance", "7")
     l10n_ar_situation_ids = fields.One2many(
-        "l10n_ar.payroll.situation", "employee_id", "Employment Status History", groups="hr.group_hr_user"
+        "l10n_ar.payroll.situation",
+        "employee_id",
+        "Employment Status History",
+        groups="hr.group_hr_user",
+        help="Only the changes of employment status: without a line, the employee is active (code 1).",
     )
     l10n_ar_family_ids = fields.One2many(
         "l10n_ar.payroll.family", "employee_id", "Family Information", groups="hr.group_hr_user"
     )
+
+    def _l10n_ar_cuil(self):
+        """CUIL digits, from the identification number or, when it is empty, the SSN number."""
+        self.ensure_one()
+        employee = self.sudo()
+        return "".join(char for char in (employee.identification_id or employee.ssnid or "") if char.isdigit())
 
     def _l10n_ar_situation_at(self, day):
         """Employment status in force on the given day, from the history."""
