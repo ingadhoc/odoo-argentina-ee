@@ -101,6 +101,9 @@ class HrPayslip(models.Model):
                 [
                     ("date_from", "<", datetime.combine(self.date_to + timedelta(days=2), time.min)),
                     ("date_to", ">", datetime.combine(self.date_from - timedelta(days=1), time.min)),
+                    ("company_id", "in", [False, self.company_id.id]),
+                    # Time off of a blocked payslip is deferred to a later period, as Odoo does.
+                    ("holiday_id", "not any", [("payslip_state", "=", "blocked")]),
                     "|",
                     "&",
                     ("resource_id", "=", employee.resource_id.id),

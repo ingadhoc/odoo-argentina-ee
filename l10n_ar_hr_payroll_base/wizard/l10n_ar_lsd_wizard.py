@@ -93,6 +93,7 @@ class L10nArLsdWizard(models.TransientModel):
                 [
                     ("resource_id", "in", slips.employee_id.resource_id.ids),
                     ("holiday_id", "!=", False),
+                    ("holiday_id", "not any", [("payslip_state", "=", "blocked")]),
                     ("date_from", "<", datetime.combine(max(slips.mapped("date_to")) + timedelta(days=2), time.min)),
                     ("date_to", ">", datetime.combine(min(slips.mapped("date_from")) - timedelta(days=1), time.min)),
                     ("work_entry_type_id.l10n_ar_situation_id", "=", False),
