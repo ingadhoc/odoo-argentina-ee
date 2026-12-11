@@ -22,9 +22,9 @@ class AccountChartTemplate(models.AbstractModel):
         if template_code in ("ar_ri", "ar_ex"):
             return self._parse_csv(template_code, "account.tax.group", module="l10n_ar_account_reports")
 
-    def _l10n_ar_setup_sire_tax_group(self, companies):
-        """Create the "Sire" withholding tax groups on companies whose chart of accounts was
-        loaded before these groups existed (new companies get them from the template)."""
+    def _l10n_ar_setup_tax_groups(self, companies):
+        """Create the tax groups of this module ("Sire", "Sirtac" and "Sircip") on companies whose chart
+        of accounts was loaded before these groups existed (new companies get them from the template)."""
         # Only on root companies: branches use the groups of their root.
         for company in companies.root_id.filtered(lambda c: c.chart_template in ("ar_ri", "ar_ex")):
             chart_template = self.with_company(company)

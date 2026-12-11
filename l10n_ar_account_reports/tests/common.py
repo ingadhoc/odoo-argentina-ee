@@ -78,6 +78,19 @@ class TestL10nArAccountReportsCommon(TestArWithholdingArRi):
         # (l10n_ar_withholding/models/account_tax.py, _l10n_ar_clean_regime_vals).
         cls.withholding_suffered_vat.write({"l10n_ar_code": WITHHOLDING_REGIME["l10n_ar_code"]})
 
+        # SIRTAC y SIRCIP: sufridas sin jurisdicción, con su grupo de impuestos.
+        tax_group_sirtac = cls._company_tax("tax_group_ret_perc_sirtac_suffered")
+        tax_group_sircip = cls._company_tax("tax_group_perc_sircip_suffered")
+        cls.perception_sirtac_suffered = cls.perception_suffered_taxes["C"].copy(
+            {"name": "Perc Sirtac sufrida (test)", "l10n_ar_state_id": False, "tax_group_id": tax_group_sirtac.id}
+        )
+        cls.perception_sircip_suffered = cls.perception_suffered_taxes["C"].copy(
+            {"name": "Perc Sircip sufrida (test)", "l10n_ar_state_id": False, "tax_group_id": tax_group_sircip.id}
+        )
+        cls.withholding_sirtac_suffered = cls.withholding_suffered_iibb.copy(
+            {"name": "Ret Sirtac sufrida (test)", "l10n_ar_state_id": False, "tax_group_id": tax_group_sirtac.id}
+        )
+
         cls.journal_bank = cls.env["account.journal"].search(
             [("type", "=", "bank"), ("company_id", "=", cls.company_ri.id)], limit=1
         )
