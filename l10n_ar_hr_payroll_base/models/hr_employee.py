@@ -37,10 +37,10 @@ class HrEmployee(models.Model):
     )
 
     def _l10n_ar_cuil(self):
-        """CUIL digits, from the identification number or, when it is empty, the SSN number."""
+        """CUIL digits, from the identification number."""
         self.ensure_one()
         employee = self.sudo()
-        return "".join(char for char in (employee.identification_id or employee.ssnid or "") if char.isdigit())
+        return "".join(char for char in (employee.identification_id or "") if char.isdigit())
 
     def _l10n_ar_situation_at(self, day):
         """Employment status in force on the given day, from the history."""

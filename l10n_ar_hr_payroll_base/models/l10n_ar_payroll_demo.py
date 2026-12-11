@@ -52,7 +52,7 @@ class L10nArPayrollDemo(models.AbstractModel):
         structures = self.env["hr.payroll.structure"].search([("l10n_ar_kind", "!=", False)])
         structures.journal_id = journal
         for rule in structures.rule_ids:
-            category = rule.category_id.code
+            category = rule.category_ids.code
             if category in ("REM", "SAC", "NOREM", "INDEM"):
                 rule.account_debit = accounts["salary"]
             elif rule.code == "NET":
@@ -71,7 +71,6 @@ class L10nArPayrollDemo(models.AbstractModel):
                 .id
             )
 
-        company.resource_calendar_id.tz = TZ
         # Spanish payslip when the language is installed.
         lang = self.env["res.lang"].search([("code", "=", "es_419")], limit=1).code
         employee = self.env["hr.employee"].create(
@@ -110,7 +109,7 @@ class L10nArPayrollDemo(models.AbstractModel):
         partner = employee.work_contact_id
         partner.property_account_payable_id = self.env["account.chart.template"].ref("base_sueldos_a_pagar")
         bank = self.env["res.partner.bank"].create(
-            {"acc_number": "0720123900001234567891", "partner_id": partner.id, "allow_out_payment": True}
+            {"account_number": "0720123900001234567891", "partner_id": partner.id, "allow_out_payment": True}
         )
         employee.bank_account_ids = [Command.set(bank.ids)]
         self.env["res.users"].with_context(no_reset_password=True).create(
@@ -142,11 +141,11 @@ class L10nArPayrollDemo(models.AbstractModel):
                 for day in (14, 15)
             ]
         )
-        vacation_type = self.env.ref("l10n_ar_hr_payroll_base.leave_type_vacation")
+        vacation_type = self.env.ref("l10n_ar_hr_payroll_base.work_entry_type_vacation")
         allocation = self.env["hr.leave.allocation"].create(
             {
                 "name": "Vacaciones 2026",
-                "holiday_status_id": vacation_type.id,
+                "work_entry_type_id": vacation_type.id,
                 "employee_id": employee.id,
                 "number_of_days": 14,
                 "date_from": date(2026, 1, 1),
@@ -155,7 +154,7 @@ class L10nArPayrollDemo(models.AbstractModel):
         allocation.action_approve()
         leave = self.env["hr.leave"].create(
             {
-                "holiday_status_id": vacation_type.id,
+                "work_entry_type_id": vacation_type.id,
                 "employee_id": employee.id,
                 "request_date_from": date(2026, 9, 21),
                 "request_date_to": date(2026, 9, 23),
@@ -175,7 +174,8 @@ class L10nArPayrollDemo(models.AbstractModel):
                 "l10n_ar_contribution_date": date(2026, 9, 10),
             }
         )
-        run.generate_payslips(employee_ids=employee.ids)
+        run.action_assign_versions(employee.ids)
+        run._generate_payslips()
         # What the skill writes: the amounts of the September case, computed outside Odoo.
         run.slip_ids.write({"l10n_ar_contribution_base": 1033333.33, "input_line_ids": self._demo_inputs()})
         run.slip_ids.compute_sheet()
@@ -185,12 +185,9 @@ class L10nArPayrollDemo(models.AbstractModel):
 
     def _demo_inputs(self):
         def concept(code, amount, quantity=0.0, unit=False, name=False):
-            xmlid = (
-                "hr_payroll.input_deduction" if code == "DEDUCTION" else f"l10n_ar_hr_payroll_base.input_{code.lower()}"
-            )
             return Command.create(
                 {
-                    "input_type_id": self.env.ref(xmlid).id,
+                    "salary_rule_id": self.env.ref(f"l10n_ar_hr_payroll_base.rule_{code.lower()}").id,
                     "amount": amount,
                     "l10n_ar_quantity": quantity,
                     "l10n_ar_unit": unit,
@@ -240,5 +237,5 @@ class L10nArPayrollDemo(models.AbstractModel):
         wizard = self.env["l10n_ar.lsd.wizard"].create({"run_ids": [Command.set(run.ids)]})
         wizard.action_generate()
         self.env["ir.attachment"].create(
-            {"name": wizard.lsd_filename, "datas": wizard.lsd_file, "res_model": run._name, "res_id": run.id}
+            {"name": wizard.lsd_filename, "raw": wizard.lsd_file.content, "res_model": run._name, "res_id": run.id}
         )
