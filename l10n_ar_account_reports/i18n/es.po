@@ -1377,10 +1377,25 @@ msgid "SIRCAR (Agente)"
 msgstr ""
 
 #. module: l10n_ar_account_reports
+#: model:account.report.line,name:l10n_ar_account_reports.l10n_ar_sifere_report_sifere_sircip_perceptions_line
+msgid "SIRCIP Purchase Perceptions"
+msgstr "Percepciones de Compra SIRCIP"
+
+#. module: l10n_ar_account_reports
 #: model:account.report,name:l10n_ar_account_reports.l10n_ar_sire_report
 #: model:account.return.type,name:l10n_ar_account_reports.sire_return_type
 msgid "SIRE (Agente)"
 msgstr ""
+
+#. module: l10n_ar_account_reports
+#: model:account.report.line,name:l10n_ar_account_reports.l10n_ar_sifere_report_sifere_sirtac_perceptions_line
+msgid "SIRTAC Purchase Perceptions"
+msgstr "Percepciones de Compra SIRTAC"
+
+#. module: l10n_ar_account_reports
+#: model:account.report.line,name:l10n_ar_account_reports.l10n_ar_sifere_report_sifere_sirtac_withholdings_line
+msgid "SIRTAC Sale Withholdings"
+msgstr "Retenciones de Venta SIRTAC"
 
 #. module: l10n_ar_account_reports
 #: model:account.report.line,name:l10n_ar_account_reports.l10n_ar_caba_report_caba_perceptions_line
