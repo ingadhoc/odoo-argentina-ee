@@ -4,7 +4,13 @@ import re
 from odoo import _, fields, models
 from odoo.exceptions import RedirectWarning, UserError
 
-from .helpers import get_pos_and_number, get_standard_lines_domain, get_tax_rate, validate_document_numbers
+from .helpers import (
+    get_pos_and_number,
+    get_standard_lines_domain,
+    get_tax_rate,
+    get_withholding_base_amount,
+    validate_document_numbers,
+)
 
 
 class L10n_ArSantaFeReportHandler(models.AbstractModel):
@@ -240,7 +246,7 @@ class L10n_ArSantaFeReportHandler(models.AbstractModel):
                 base_amount = amounts["vat_taxable_amount"]
             else:
                 vat_amount = 0.0
-                base_amount = line.payment_id and line.withholding_id.base_amount or 0.0
+                base_amount = line.payment_id and get_withholding_base_amount(line) or 0.0
             content += format_amount(vat_amount, 10, 2)
 
             # 18 - Base Imponible para el cálculo
