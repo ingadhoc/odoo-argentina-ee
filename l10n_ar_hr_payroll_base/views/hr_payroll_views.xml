@@ -43,6 +43,36 @@
         </field>
     </record>
 
+    <record id="hr_payslip_run_view_form_l10n_ar_dates" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.l10n_ar_dates</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Payment Dates">
+                <group>
+                    <field name="l10n_ar_payment_date" readonly="state in ('03_paid', '04_cancel')"/>
+                    <field name="l10n_ar_contribution_date" readonly="state in ('03_paid', '04_cancel')"/>
+                </group>
+                <footer>
+                    <button string="Save" special="save" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_payslip_run_view_kanban" model="ir.ui.view">
+        <field name="name">hr.payslip.run.kanban.l10n_ar_payroll</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="hr_payroll.hr_payslip_run_view_kanban"/>
+        <field name="arch" type="xml">
+            <button name="unlink" position="before">
+                <button name="action_l10n_ar_edit_dates" type="object" class="btn btn-secondary" string="Payment Dates"
+                        invisible="country_code != 'AR' or state in ('03_paid', '04_cancel')"/>
+            </button>
+        </field>
+    </record>
+
     <record id="hr_salary_rule_view_form" model="ir.ui.view">
         <field name="name">hr.salary.rule.form.l10n_ar_payroll</field>
         <field name="model">hr.salary.rule</field>
