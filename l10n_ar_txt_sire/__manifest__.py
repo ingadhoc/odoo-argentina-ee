@@ -1,6 +1,6 @@
 {
     "name": "Txt SIRE",
-    "version": "18.0.1.1.0",
+    "version": "20.0.1.0.0",
     "category": "Accounting",
     "author": "ADHOC SA",
     "website": "www.adhoc.com.ar",
@@ -9,9 +9,9 @@
         "l10n_ar_account_reports",
         "l10n_ar_tax",
     ],
-    "data": ["data/account_account_tag.xml", "views/res_partner_view.xml", "views/account_payment_view.xml"],
+    "data": ["data/account_report.xml", "views/res_partner_view.xml", "views/account_payment_view.xml"],
     "demo": [],
-    "installable": False,
+    "installable": True,
     "auto_install": False,
     "application": False,
 }

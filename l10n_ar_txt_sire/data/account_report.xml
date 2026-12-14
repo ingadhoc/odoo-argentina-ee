@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Los TXT se bajan de la declaración "SIRE (Agente)" que ya define
+         l10n_ar_account_reports: acá solo se le cuelga el handler que agrega los botones. -->
+    <record id="l10n_ar_account_reports.l10n_ar_sire_report" model="account.report">
+        <field name="custom_handler_model_id" ref="model_l10n_ar_sire_report_handler"/>
+    </record>
+</odoo>
