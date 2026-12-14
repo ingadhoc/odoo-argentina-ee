@@ -1,0 +1,322 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ar_txt_sire
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 13:06+0000\n"
+"PO-Revision-Date: 2026-12-16 13:06+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == 0) ? 1 : 2);\n"
+"Language: es\n"
+
+#. module: l10n_ar_txt_sire
+#: model:ir.module.module,description:base.module_l10n_ar_txt_sire
+msgid ""
+".. |company| replace:: ADHOC SA\n"
+"\n"
+".. |company_logo| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-logo.png\n"
+"   :alt: ADHOC SA\n"
+"   :target: https://www.adhoc.com.ar\n"
+"\n"
+".. |icon| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-icon.png\n"
+"\n"
+".. image:: https://img.shields.io/badge/license-LGPL--3-blue.png\n"
+"   :target: https://www.gnu.org/licenses/lgpl\n"
+"   :alt: License: LGPL-3\n"
+"\n"
+"========================\n"
+"Tax Settlements For Sire\n"
+"========================\n"
+"\n"
+"Implementación:\n"
+"\n"
+"* Archivos para declaración de impuesto SIRE de las retenciones aplicadas a sujetos domiciliados en el exterior y de las retenciones de seguridad social.\n"
+"\n"
+"El módulo agrega los botones de descarga a la declaración \"SIRE (Agente)\" que define ``l10n_ar_account_reports``, uno por cada archivo. Cada archivo informa las retenciones del grupo de impuestos de su sección.\n"
+"\n"
+"Archivos para declaración de impuestos\n"
+"======================================\n"
+"\n"
+"* F2003 CERTIFICADOS SUJETOS DOMICILIADOS EN EL EXTERIOR: https://www.afip.gob.ar/sire/documentos/SIRE-especificacion-para-emision-por-lote.pdf apartado 3. Informa las retenciones del grupo de impuestos \"Retenciones de Ganancias Beneficiarios del Exterior Sire\".\n"
+"* F2004 CERTIFICADOS SEGURIDAD SOCIAL: https://www.afip.gob.ar/sire/documentos/SIRE-especificacion-para-emision-por-lote.pdf apartado 4. Informa las retenciones del grupo de impuestos \"Retenciones de SUSS Sire\".\n"
+"\n"
+"Installation\n"
+"============\n"
+"\n"
+"To install this module, you need to:\n"
+"\n"
+"#. Only need to install the module\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"To configure this module, you need to:\n"
+"\n"
+"   1. Cada impuesto de retención tiene que estar en el grupo de impuestos del archivo que lo informa: \"Retenciones de Ganancias Beneficiarios del Exterior Sire\" o \"Retenciones de SUSS Sire\". Los dos grupos los crea ``l10n_ar_account_reports`` al cargar el plan de cuentas, y son los mismos con los que la declaración \"SIRE (Agente)\" arma sus secciones, así que el archivo informa lo que se ve en pantalla. Un impuesto fuera de esos grupos no entra en ningún archivo.\n"
+"   2. El impuesto tiene que tener el código de régimen en el campo \"Código\" de la solapa \"Opciones avanzadas\". De ahí sale el campo \"Régimen\" de los dos archivos.\n"
+"   3. Para el F2003, el contacto debe tener país y, si es persona física, país de nacimiento y fecha de nacimiento en la solapa \"Datos Fiscales\" de la vista formulario del contacto. Estos dos datos no se piden al guardar el contacto sino al momento de generar el archivo txt, que es cuando la especificación SIRE los exige (campos 28 y 29, obligatorios cuando el retenido es persona física).\n"
+"   4. Para el F2003, establecer \"Sire Codigo Alicuota\" en la solapa \"Datos Fiscales\" de la vista formulario del contacto. Si no lo establece entonces en el pago será requerido que lo establezca.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"To use this module, you need to:\n"
+"\n"
+"#. Ir a Contabilidad / Declaraciones y abrir la declaración \"SIRE (Agente)\" del período.\n"
+"#. Usar el botón \"F2003 TXT\" o \"F2004 TXT\" según el archivo que haya que presentar.\n"
+"\n"
+".. image:: https://odoo-community.org/website/image/ir.attachment/5784_f2813bd/datas\n"
+"   :alt: Try me on Runbot\n"
+"   :target: http://runbot.adhoc.com.ar/\n"
+"\n"
+"Credits\n"
+"=======\n"
+"\n"
+"Images\n"
+"------\n"
+"\n"
+"* |company| |icon|\n"
+"\n"
+"Contributors\n"
+"------------\n"
+"\n"
+"Maintainer\n"
+"----------\n"
+"\n"
+"|company_logo|\n"
+"\n"
+"This module is maintained by the |company|.\n"
+"\n"
+"To contribute to this module, please visit https://www.adhoc.com.ar.\n"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__sire_aplica_cdi
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_users__sire_aplica_cdi
+msgid "Aplica CDI"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__sire_aplica_acrecentamiento
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_users__sire_aplica_acrecentamiento
+msgid "Aplica acrecentamiento"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model,name:l10n_ar_txt_sire.model_l10n_ar_sire_report_handler
+msgid "Argentinian SIRE Report Custom Handler"
+msgstr "Gestor personalizado de informes Argentinos SIRE"
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_account_payment__sire_aplica_cdi
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_res_partner__sire_aplica_acrecentamiento
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_res_partner__sire_aplica_cdi
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_res_users__sire_aplica_acrecentamiento
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_res_users__sire_aplica_cdi
+msgid "Campo para archivo txt Ganancias SIRE. Marcar si aplica CDI"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_account_payment__sire_aplica_acrecentamiento
+msgid ""
+"Campo para archivo txt Ganancias SIRE. Marcar si aplica acrecentamiento"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"Can only generate TXT files using posted entries. Please remove Include "
+"unposted entries filter and try again"
+msgstr ""
+"Solo se pueden generar archivos TXT a partir de entradas publicadas. "
+"Desactiva el filtro «Incluir entradas no publicadas» e inténtalo de nuevo"
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model,name:l10n_ar_txt_sire.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_payment__display_name
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_l10n_ar_sire_report_handler__display_name
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "Editar País"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "Editar contacto"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "Editar impuesto"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"El contacto '%(name)s' (id: %(id)s) es persona física, por lo que debe tener"
+" país de nacimiento y fecha de nacimiento establecidos para generar el "
+"archivo txt SIRE."
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "El contacto '%s' debe tener país establecido"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"El impuesto '%(tax_name)s' (id: %(tax_id)s) no tiene el campo "
+"'%(field_label)s' establecido. Es obligatorio para generar el archivo txt "
+"SIRE."
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"El pago %(payment_name)s (id: %(payment_id)s) debe tener código de alícuota "
+"menor a 83 ya que no aplica CDI"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"El pago '%(payment_name)s' (id: %(payment_id)s) tiene un impuesto de "
+"retención que no está vinculado a una retención, así que no se puede "
+"informar su base de cálculo."
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "El país '%s' no tiene IVA Persona Física establecido."
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "El país '%s' no tiene cuit persona jurídica establecido."
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_payment__es_sire
+msgid "Es Sire"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "F2003 TXT"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "F2004 TXT"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__sire_birthdate
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_users__sire_birthdate
+msgid "Fecha de Nacimiento"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_payment__id
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_l10n_ar_sire_report_handler__id
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"Ninguna de las compañías del reporte tiene el grupo de impuestos con el que "
+"se reconocen estas retenciones (%(xml_id)s, de l10n_ar_account_reports). Sin"
+" ese grupo el archivo saldría vacío."
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model,name:l10n_ar_txt_sire.model_account_payment
+msgid "Payment"
+msgstr "Pago"
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__sire_born_country_id
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_users__sire_born_country_id
+msgid "País de Nacimiento"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "Retenciones SIRE F2003.txt"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "Retenciones SIRE F2004.txt"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_payment__sire_aplica_acrecentamiento
+msgid "Sire Aplica Acrecentamiento"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_payment__sire_aplica_cdi
+msgid "Sire Aplica Cdi"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_payment__sire_codigo_alicuota
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__sire_codigo_alicuota
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_users__sire_codigo_alicuota
+msgid "Sire Codigo Alicuota"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"Solo puede generar el archivo de retenciones SIRE para contactos con "
+"responsabilidad ARCA: 'Cliente / Proveedor del Exterior'. Contacto: %(name)s"
+" (id: %(id)s)"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.module.module,shortdesc:base.module_l10n_ar_txt_sire
+msgid "Txt SIRE"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid "Ver pago"
+msgstr ""
