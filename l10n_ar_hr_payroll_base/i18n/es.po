@@ -332,6 +332,11 @@ msgid "Digital payroll book"
 msgstr "Libro de sueldos digital"
 
 #. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_payslip_run_view_form_l10n_ar_dates
+msgid "Discard"
+msgstr "Descartar"
+
+#. module: l10n_ar_hr_payroll_base
 #: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payroll_structure__display_name
 #: model:ir.model.fields,field_description:l10n_ar_hr_payroll_base.field_hr_payslip__display_name
@@ -767,6 +772,14 @@ msgid "Payment Date"
 msgstr "Fecha de pago"
 
 #. module: l10n_ar_hr_payroll_base
+#. odoo-python
+#: code:addons/l10n_ar_hr_payroll_base/models/hr_payslip_run.py:0
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_payslip_run_view_form_l10n_ar_dates
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_payslip_run_view_kanban
+msgid "Payment Dates"
+msgstr "Fechas de pago"
+
+#. module: l10n_ar_hr_payroll_base
 #: model:hr.payslip.input.type,name:l10n_ar_hr_payroll_base.input_preav
 #: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_final_preav
 #: model:hr.salary.rule,name:l10n_ar_hr_payroll_base.rule_monthly_preav
@@ -953,6 +966,11 @@ msgstr ""
 #: model:ir.model,name:l10n_ar_hr_payroll_base.model_hr_payroll_structure
 msgid "Salary Structure"
 msgstr ""
+
+#. module: l10n_ar_hr_payroll_base
+#: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.hr_payslip_run_view_form_l10n_ar_dates
+msgid "Save"
+msgstr "Guardar"
 
 #. module: l10n_ar_hr_payroll_base
 #: model_terms:ir.ui.view,arch_db:l10n_ar_hr_payroll_base.report_payslip_ar
