@@ -59,7 +59,11 @@ def get_tax_rate(tax):
 
 
 def get_line_tax_base(move_line):
-    return sum(move_line.move_id.line_ids.filtered(lambda x: move_line.tax_line_id in x.tax_ids).mapped("balance"))
+    tax = move_line.tax_line_id
+    # Perceptions over part of the base (Santa Fe CM ratio) report the base stored when posting.
+    if tax and tax._l10n_ar_get_perception_base_factor() != 1.0:
+        return move_line.tax_base_amount
+    return sum(move_line.move_id.line_ids.filtered(lambda x: tax in x.tax_ids).mapped("balance"))
 
 
 def validate_document_numbers(move_lines):
