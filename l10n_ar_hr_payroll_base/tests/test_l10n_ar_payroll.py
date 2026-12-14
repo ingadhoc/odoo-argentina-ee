@@ -6,7 +6,7 @@ from lxml import etree
 from odoo import Command, fields
 from odoo.addons.hr_payroll_account.tests.common import TestPayslipValidationCommon
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 TZ = "America/Argentina/Buenos_Aires"
 WAGE = 1000000.0
@@ -270,6 +270,22 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             self.assertEqual(len(payments), 2)
             self.assertEqual(payments.partner_id, employees.work_contact_id)
             self.assertTrue(all(payable_lines.mapped("reconciled")))
+
+    def test_batch_dates(self):
+        """The payment and contributions dates of the batch can be fixed after creating it, until it is paid."""
+        run = self._create_run(self.employee)
+        action = run.action_l10n_ar_edit_dates()
+        self.assertEqual((action["res_model"], action["res_id"], action["target"]), ("hr.payslip.run", run.id, "new"))
+        view = action["views"][0][0]
+        new_date = self.date_to + relativedelta(days=7)
+        with Form(run, view=view) as form:
+            form.l10n_ar_payment_date = new_date
+            form.l10n_ar_contribution_date = new_date
+        self.assertEqual((run.l10n_ar_payment_date, run.l10n_ar_contribution_date), (new_date, new_date))
+
+        run.state = "03_paid"
+        with Form(run, view=view) as form, self.assertRaises(AssertionError):
+            form.l10n_ar_payment_date = self.date_to
 
     def test_employment_status(self):
         """The employment status of each day is the history, unless the work entry type carries its own.

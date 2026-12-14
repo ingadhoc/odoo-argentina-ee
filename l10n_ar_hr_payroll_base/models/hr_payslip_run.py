@@ -11,6 +11,17 @@ class HrPayslipRun(models.Model):
         help="Date of the last social security deposit, shown on the payslip.",
     )
 
+    def action_l10n_ar_edit_dates(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Payment Dates"),
+            "res_model": "hr.payslip.run",
+            "res_id": self.id,
+            "views": [(self.env.ref("l10n_ar_hr_payroll_base.hr_payslip_run_view_form_l10n_ar_dates").id, "form")],
+            "target": "new",
+        }
+
     def action_l10n_ar_register_payments(self):
         """Open the payment wizard with one net-salary line per employee, so each one gets its own payment."""
         slips = self.slip_ids.filtered(lambda s: s.move_id.state == "posted")
