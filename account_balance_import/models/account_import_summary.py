@@ -54,3 +54,7 @@ class AccountImportSummary(models.TransientModel):
     def action_open_journal_dashboard(self):
         """Open the journal dashboard to review journals."""
         return self.env["ir.actions.act_window"]._for_xml_id("account.open_account_journal_dashboard_kanban")
+
+    def action_open_arca_journal_wizard(self):
+        """Hook for localizations with their own journal creation wizard."""
+        return self.action_open_journal_dashboard()
