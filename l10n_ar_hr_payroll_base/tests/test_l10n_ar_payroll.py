@@ -270,6 +270,9 @@ class TestL10nArPayroll(TestPayslipValidationCommon):
             self.assertEqual(len(payments), 2)
             self.assertEqual(payments.partner_id, employees.work_contact_id)
             self.assertTrue(all(payable_lines.mapped("reconciled")))
+        with self.subTest("each payslip is paid by its own payment"):
+            self.assertEqual(run.slip_ids.mapped("state"), ["paid", "paid"])
+            self.assertEqual(run.state, "03_paid")
 
     def test_batch_dates(self):
         """The payment and contributions dates of the batch can be fixed after creating it, until it is paid."""
