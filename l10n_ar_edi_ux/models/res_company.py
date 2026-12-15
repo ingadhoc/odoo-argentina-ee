@@ -111,7 +111,7 @@ class ResCompany(models.Model):
         certificate_sudo = self.sudo().l10n_ar_afip_ws_crt_id
         if certificate_sudo and (
             not self.partner_id.l10n_ar_vat
-            or certificate_sudo.l10n_ar_subject_serial_number != "CUIT %s" % self.partner_id.vat
+            or certificate_sudo.l10n_ar_subject_serial_number != "CUIT %s" % self.partner_id.l10n_ar_vat
         ):
             raise UserError(
                 _(
