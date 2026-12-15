@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SIRCIP perceptions have their own return. They are found by their record type, since surcharge ones carry the real province. -->
+    <record id="l10n_ar_account_reports.l10n_ar_sircar_report_sircar_perceptions_line" model="account.report.line">
+        <field name="domain_formula">-sum([("tax_line_id.l10n_ar_state_id.code", "not in", ["C", "B", "T"]), ("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"), ("tax_line_id.type_tax_use", "=", "sale"), ("tax_line_id.l10n_ar_sircip_record_type", "=", False)])</field>
+    </record>
+</odoo>
