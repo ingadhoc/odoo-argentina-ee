@@ -422,3 +422,12 @@ class TestAfipConnection(TransactionCase):
         error_message = str(ctx.exception)
         self.assertIn("CUIT 20313932975", error_message)
         self.assertIn("30711017077", error_message)
+
+    def test_45_check_certificate_match_with_dashed_vat_does_not_raise(self):
+        """A company CUIT stored with dashes still matches the certificate CUIT."""
+        self.company_matching.partner_id.vat = "20-31393297-5"
+        self.assertEqual(self.company_matching.partner_id.vat, "20-31393297-5")
+        try:
+            self.company_matching._check_match_between_certificate_and_company()
+        except UserError as exc:
+            self.fail(f"Unexpected UserError for a dashed company CUIT: {exc}")
