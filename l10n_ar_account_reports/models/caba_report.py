@@ -5,7 +5,7 @@ from odoo import _, fields, models
 from odoo.exceptions import RedirectWarning, UserError
 from odoo.tools.float_utils import float_round
 
-from .helpers import format_amount, get_standard_lines_domain
+from .helpers import format_amount, get_standard_lines_domain, remove_accents_and_dieresis
 
 
 class L10n_ArCabaReportHandler(models.AbstractModel):
@@ -275,7 +275,9 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
                     )
 
                 # 15 - Razón Social del Retenido
-                content += f"{partner.name:30.30}"
+                # ASCII only: a multibyte char in UTF-8 would shift the fixed-width columns
+                partner_name = remove_accents_and_dieresis(partner.name or "").encode("ascii", "ignore").decode()
+                content += f"{partner_name:30.30}"
 
                 # 16 - Importe otros conceptos
                 content += format_amount(other_taxes_amount, 16, 2, ",")
