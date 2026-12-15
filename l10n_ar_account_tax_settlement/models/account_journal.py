@@ -710,7 +710,9 @@ class AccountJournal(models.Model):
                 )
 
             # 15 - Razón Social del Retenido
-            content += f"{partner.name:30.30}"
+            # ASCII only: a multibyte char in UTF-8 would shift the fixed-width columns
+            partner_name = remove_accents_and_dieresis(partner.name or "").encode("ascii", "ignore").decode()
+            content += f"{partner_name:30.30}"
 
             # 16 - Importe otros conceptos
             content += format_amount(other_taxes_amount, 16, 2, ",")
