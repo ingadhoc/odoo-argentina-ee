@@ -433,6 +433,26 @@ class AccountReturnType(models.Model):
         return res
 
     @api.model
+    def _get_l10n_ar_activity_return_xml_ids(self):
+        """Return types generated when the company has activity (see ``_get_l10n_ar_activity_domain``). Other modules
+        add theirs here."""
+        return [
+            "l10n_ar_account_reports.ar_pba_iibb_return_type",
+            "l10n_ar_account_reports.ar_caba_iibb_return_type",
+            "l10n_ar_account_reports.ar_mendoza_iibb_return_type",
+            "l10n_ar_account_reports.ar_misiones_iibb_return_type",
+            "l10n_ar_account_reports.ar_salta_iibb_return_type",
+            "l10n_ar_account_reports.ar_santa_fe_iibb_return_type",
+            "l10n_ar_account_reports.ar_tucuman_iibb_return_type",
+            "l10n_ar_account_reports.sicore_return_type",
+            "l10n_ar_account_reports.sire_return_type",
+            "l10n_ar_account_reports.ar_sifere_iibb_return_type",
+            "l10n_ar_account_reports.ar_sircar_iibb_return_type",
+            # Nota: ar_tax_return_type (IVA) NO está en esta lista porque tiene auto_generate=True
+            # y ya se genera automáticamente en super()._generate_all_returns()
+        ]
+
+    @api.model
     def _generate_all_returns(self, country_code, main_company, tax_unit=None, return_types=None):
         """
         Generate all periodic returns for Argentina (AR).
@@ -461,23 +481,7 @@ class AccountReturnType(models.Model):
         search_date_from = previous_fy["date_from"]
         search_date_to = current_fy["date_to"]
 
-        ar_return_xml_ids = [
-            "l10n_ar_account_reports.ar_pba_iibb_return_type",
-            "l10n_ar_account_reports.ar_caba_iibb_return_type",
-            "l10n_ar_account_reports.ar_mendoza_iibb_return_type",
-            "l10n_ar_account_reports.ar_misiones_iibb_return_type",
-            "l10n_ar_account_reports.ar_salta_iibb_return_type",
-            "l10n_ar_account_reports.ar_santa_fe_iibb_return_type",
-            "l10n_ar_account_reports.ar_tucuman_iibb_return_type",
-            "l10n_ar_account_reports.sicore_return_type",
-            "l10n_ar_account_reports.sire_return_type",
-            "l10n_ar_account_reports.ar_sifere_iibb_return_type",
-            "l10n_ar_account_reports.ar_sircar_iibb_return_type",
-            # Nota: ar_tax_return_type (IVA) NO está en esta lista porque tiene auto_generate=True
-            # y ya se genera automáticamente en super()._generate_all_returns()
-        ]
-
-        for xml_id in ar_return_xml_ids:
+        for xml_id in self._get_l10n_ar_activity_return_xml_ids():
             return_type = self.env.ref(xml_id, raise_if_not_found=False)
             if not return_type:
                 continue
