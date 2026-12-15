@@ -25,10 +25,7 @@ class HrPayslipRun(models.Model):
     def action_l10n_ar_register_payments(self):
         """Open the payment wizard with one net-salary line per employee, so each one gets its own payment."""
         slips = self.slip_ids.filtered(lambda s: s.move_id.state == "posted")
-        net_accounts = slips.struct_id.rule_ids.filtered(lambda r: r.code == "NET").account_credit
-        lines = slips.move_id.line_ids.filtered(
-            lambda l: l.account_id in net_accounts and l.partner_id and l.credit and not l.reconciled
-        )
+        lines = slips._l10n_ar_net_lines().filtered(lambda l: not l.reconciled)
         if not lines:
             raise UserError(
                 self.env._(
@@ -36,4 +33,6 @@ class HrPayslipRun(models.Model):
                     'rule has a reconcilable credit account and "Set employee on account line".'
                 )
             )
-        return lines.action_register_payment(ctx={"hr_payroll_payment_register": True})
+        return lines.action_register_payment(
+            ctx={"hr_payroll_payment_register": True, "l10n_ar_payslip_run_payment": True}
+        )

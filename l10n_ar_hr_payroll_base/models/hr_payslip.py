@@ -207,6 +207,13 @@ class HrPayslip(models.Model):
             return (vals for vals in existing if vals["partner_id"] == partner_id)
         return existing
 
+    def _l10n_ar_net_lines(self):
+        """Net salary lines of these payslips, which are the ones paid to each employee."""
+        net_accounts = self.struct_id.rule_ids.filtered(lambda r: r.code == "NET").account_credit
+        return self.move_id.line_ids.filtered(
+            lambda l: l.account_id in net_accounts and l.partner_id in self.employee_id.work_contact_id and l.credit
+        )
+
 
 class L10nArPayrollSlipSituation(models.Model):
     _name = "l10n_ar.payroll.slip.situation"
