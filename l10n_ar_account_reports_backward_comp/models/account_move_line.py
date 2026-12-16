@@ -28,7 +28,7 @@ class AccountMoveLine(models.Model):
         )
         date = date or self.date
         earnings_types = ["earnings", "earnings_scale"]
-        is_earnings = self.tax_line_id.l10n_ar_tax_type in earnings_types
+        is_earnings = self.tax_line_id.l10n_ar_withholding_tax_type in earnings_types
         regime_code = self.withholding_id.regime_code
         if regime_code and is_earnings:
             # migrated earnings withholding: the regime stored on the withholding is the one that was applied,
@@ -38,17 +38,17 @@ class AccountMoveLine(models.Model):
                 [
                     *self.env["account.tax"]._check_company_domain(self.company_id),
                     ("l10n_ar_code", "=", regime_code),
-                    ("l10n_ar_tax_type", "in", earnings_types),
+                    ("l10n_ar_withholding_tax_type", "in", earnings_types),
                     ("l10n_ar_withholding_payment_type", "=", "supplier"),
                 ],
                 limit=1,
             ):
                 return regime_tax
-        if self.tax_line_id.l10n_ar_tax_type == "earnings":
+        if self.tax_line_id.l10n_ar_withholding_tax_type == "earnings":
             if partner_tax := partner_field.filtered(
                 lambda x: x.company_id == self.company_id
                 and not x.tax_id.l10n_ar_state_id
-                and x.tax_id.l10n_ar_tax_type in ["earnings", "earnings_scale"]
+                and x.tax_id.l10n_ar_withholding_tax_type in ["earnings", "earnings_scale"]
                 and (x.from_date <= date if x.from_date else True)
                 and (x.to_date >= date if x.to_date else True)
             ):
@@ -57,7 +57,7 @@ class AccountMoveLine(models.Model):
             lambda x: x.company_id == self.company_id
             and x.tax_id.l10n_ar_state_id == self.tax_line_id.l10n_ar_state_id
             # earnings taxes have no state, so other national aliquots (VAT, SUSS) would match too
-            and (not is_earnings or x.tax_id.l10n_ar_tax_type in earnings_types)
+            and (not is_earnings or x.tax_id.l10n_ar_withholding_tax_type in earnings_types)
         )
         if partner_tax := jurisdiction_taxes.filtered(
             lambda x: (x.from_date <= date if x.from_date else not x.from_date)
