@@ -16,10 +16,12 @@ _logger = logging.getLogger(__name__)
 # (740, 2,5%) y el de "otros" de IVA (499) son los que usan la personalización de Sinax y
 # l10n_ar_account_reports; el de beneficiarios del exterior es un valor de demo, porque no
 # tenemos su tabla a mano.
+# Todo lo que crea la demo lleva el prefijo "demo - sire" en el nombre, para que se
+# distinga de los impuestos y contactos de una base real.
 DEMO_TAXES = [
-    ("tax_group_withholding_sire_vat", "SIRE VAT WTH", "499", -3.0),
-    ("tax_group_withholding_sire_foreign_profits", "SIRE Foreign Beneficiaries Profits WTH", "001", -10.0),
-    ("tax_group_withholding_sire_suss", "SIRE SUSS WTH", "740", -2.5),
+    ("tax_group_withholding_sire_vat", "demo - sire VAT WTH", "499", -3.0),
+    ("tax_group_withholding_sire_foreign_profits", "demo - sire Foreign Beneficiaries Profits WTH", "001", -10.0),
+    ("tax_group_withholding_sire_suss", "demo - sire SUSS WTH", "740", -2.5),
 ]
 
 
@@ -43,7 +45,7 @@ class AccountChartTemplate(models.AbstractModel):
         # persona jurídica y no pide datos de nacimiento.
         foreign = self.env["res.partner"].create(
             {
-                "name": "Consultora del Exterior LLC",
+                "name": "demo - sire Consultora del Exterior LLC",
                 "vat": "US998877665",
                 "country_id": self.env.ref("base.us").id,
                 "street": "1200 Brickell Ave",
@@ -77,7 +79,7 @@ class AccountChartTemplate(models.AbstractModel):
         # sección de la declaración.
         local = self.env["res.partner"].create(
             {
-                "name": "Servicios Generales SRL",
+                "name": "demo - sire Servicios Generales SRL",
                 "vat": "30711725527",
                 "country_id": self.env.ref("base.ar").id,
                 "l10n_ar_afip_responsibility_type_id": self.env["l10n_ar.afip.responsibility.type"]
