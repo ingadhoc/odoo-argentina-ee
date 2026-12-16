@@ -7,57 +7,155 @@
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-07-03 06:46+0000\n"
-"PO-Revision-Date: 2026-04-23 18:41+0000\n"
+"POT-Creation-Date: 2026-12-16 12:06+0000\n"
+"PO-Revision-Date: 2026-12-16 12:06+0000\n"
 "Last-Translator: julia elizondo <jue@adhoc.inc>\n"
-"Language-Team: Spanish <https://translation.dev-adhoc.com/projects/"
-"odoo-argentina-ee-19-0/"
-"odoo-argentina-ee-19-0-l10n_ar_account_reports_backward_comp/es/>\n"
+"Language-Team: Spanish <https://translation.dev-adhoc.com/projects/odoo-argentina-ee-20-0/odoo-argentina-ee-20-0-l10n_ar_account_reports_backward_comp/es/>\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == 0)"
-" ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == 0) ? 1 : 2);\n"
 "X-Generator: Weblate 5.10.4\n"
 
-#. module: l10n_ar_tax_settlement_backward_comp
-#. odoo-python
-#: code:addons/l10n_ar_tax_settlement_backward_comp/models/account_move_line.py:0
-msgid "Edit Partner"
-msgstr "Editar Partner"
-
-#. module: l10n_ar_tax_settlement_backward_comp
-#: model:ir.model.fields,field_description:l10n_ar_tax_settlement_backward_comp.field_account_tax__is_backward_tax
-msgid "Is Backward Tax"
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.module.module,description:base.module_l10n_ar_account_reports_backward_comp
+msgid ""
+".. |company| replace:: ADHOC SA\n"
+"\n"
+".. |company_logo| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-logo.png\n"
+"   :alt: ADHOC SA\n"
+"   :target: https://www.adhoc.com.ar\n"
+"\n"
+".. |icon| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-icon.png\n"
+"\n"
+".. image:: https://img.shields.io/badge/license-LGPL--3-blue.png\n"
+"   :target: https://www.gnu.org/licenses/lgpl-3.0-standalone.html\n"
+"   :alt: License: LGPL-3\n"
+"\n"
+"=========================================================\n"
+"Backward Compatibility for Tax Settlements on Argentina\n"
+"=========================================================\n"
+"\n"
+"This module provides backward compatibility for Argentinian tax settlements and accounting reports when migrating from previous versions of Odoo.\n"
+"\n"
+"Installation\n"
+"============\n"
+"\n"
+"This module is auto-installed when both ``l10n_ar_tax_backward_compatibility`` and ``l10n_ar_account_reports`` are installed.\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"No additional configuration is required. The module works automatically once installed.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"The module works automatically in the background to ensure seamless operation with migrated tax data:\n"
+"\n"
+"**Copying Invoices with Migrated Taxes**\n"
+"\n"
+"When duplicating an invoice that contains archived backward taxes:\n"
+"\n"
+"* The module identifies taxes marked as ``is_backward_tax``\n"
+"* Searches for corresponding partner taxes (perceptions/withholdings) configured on the contact\n"
+"* Replaces backward taxes with active partner taxes when found\n"
+"* Removes backward taxes that have no corresponding partner tax configuration\n"
+"* Posts a message on the invoice documenting the changes made\n"
+"\n"
+"**Tax Settlement Calculations**\n"
+"\n"
+"When calculating tax settlements, the module:\n"
+"\n"
+"* Resolves backward taxes to their current equivalents\n"
+"* Uses partner-specific tax configurations when available\n"
+"* Ensures proper tax amount calculations for migrated data\n"
+"* Handles both perceptions and withholdings correctly\n"
+"\n"
+"Known Issues / Roadmap\n"
+"======================\n"
+"\n"
+"* If generating TXT files becomes complicated, you can generate the file in the previous version and merge it with records from the new version.\n"
+"\n"
+"Bug Tracker\n"
+"===========\n"
+"\n"
+"Bugs are tracked on `GitHub Issues <https://github.com/adhoc-dev/odoo-argentina-ee/issues>`_.\n"
+"In case of trouble, please check there if your issue has already been reported.\n"
+"If you spotted it first, help us smashing it by providing a detailed and welcomed feedback.\n"
+"\n"
+"Credits\n"
+"=======\n"
+"\n"
+"Authors\n"
+"~~~~~~~\n"
+"\n"
+"* ADHOC SA\n"
+"\n"
+"Contributors\n"
+"~~~~~~~~~~~~\n"
+"\n"
+"* ADHOC SA <https://www.adhoc.com.ar>\n"
+"\n"
+"Maintainer\n"
+"~~~~~~~~~~\n"
+"\n"
+"|company_logo|\n"
+"\n"
+"This module is maintained by ADHOC SA.\n"
+"\n"
+"To contribute to this module, please visit https://www.adhoc.com.ar.\n"
 msgstr ""
 
-#. module: l10n_ar_tax_settlement_backward_comp
-#: model:ir.model,name:l10n_ar_tax_settlement_backward_comp.model_account_move_line
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.module.module,shortdesc:base.module_l10n_ar_account_reports_backward_comp
+msgid "Backward compatibility for tax Settlements on Argentina"
+msgstr "Compatibilidad con versiones anteriores para liquidaciones de impuestos de Argentina"
+
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.model.fields,field_description:l10n_ar_account_reports_backward_comp.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_ar_account_reports_backward_comp.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:l10n_ar_account_reports_backward_comp.field_account_tax__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.model.fields,field_description:l10n_ar_account_reports_backward_comp.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_ar_account_reports_backward_comp.field_account_move_line__id
+#: model:ir.model.fields,field_description:l10n_ar_account_reports_backward_comp.field_account_tax__id
+msgid "ID"
+msgstr "ID (identificación)"
+
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.model.fields,field_description:l10n_ar_account_reports_backward_comp.field_account_tax__is_backward_tax
+msgid "Is Backward Tax"
+msgstr "Es impuesto de versión anterior"
+
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.model,name:l10n_ar_account_reports_backward_comp.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.model,name:l10n_ar_account_reports_backward_comp.model_account_move_line
 msgid "Journal Item"
 msgstr "Apunte contable"
 
-#. module: l10n_ar_tax_settlement_backward_comp
-#. odoo-python
-#: code:addons/l10n_ar_tax_settlement_backward_comp/models/account_move_line.py:0
-msgid "Partner"
-msgstr "Contacto"
-
-#. module: l10n_ar_tax_settlement_backward_comp
-#: model:ir.model,name:l10n_ar_tax_settlement_backward_comp.model_account_tax
+#. module: l10n_ar_account_reports_backward_comp
+#: model:ir.model,name:l10n_ar_account_reports_backward_comp.model_account_tax
 msgid "Tax"
 msgstr "Impuesto"
 
-#. module: l10n_ar_tax_settlement_backward_comp
+#. module: l10n_ar_account_reports_backward_comp
 #. odoo-python
-#: code:addons/l10n_ar_tax_settlement_backward_comp/models/account_move_line.py:0
+#: code:addons/l10n_ar_account_reports_backward_comp/models/account_move.py:0
 msgid ""
-"The partner '%(partner_name)s' does not have '%(state_name)s "
-"%(tax_type_str)s' tax set for date %(line_date)s. [Journal entry: "
-"%(journal_entry_name)s]"
+"The backward tax '%(tax_name)s (id: %(tax_id)s)' was removed from the copied"
+" move because there is no corresponding partner tax configured."
 msgstr ""
-"El socio «%(partner_name)s» no tiene configurado el impuesto «%(state_name)s "
-"%(tax_type_str)s» para la fecha %(line_date)s. "
-"[Asiento contable: %(journal_entry_name)s]"
+"Se quitó el impuesto de versión anterior '%(tax_name)s (id: %(tax_id)s)' del"
+" asiento copiado porque no hay un impuesto del contacto configurado que le "
+"corresponda."
