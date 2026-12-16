@@ -10,7 +10,7 @@
         "l10n_ar_tax",
     ],
     "data": ["data/account_report.xml", "views/res_partner_view.xml", "views/account_payment_view.xml"],
-    "demo": [],
+    "demo": ["demo/account_demo.xml"],
     "installable": True,
     "auto_install": False,
     "application": False,
