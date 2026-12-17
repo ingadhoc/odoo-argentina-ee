@@ -282,7 +282,10 @@ class L10n_ArSireReportHandler(models.AbstractModel):
             # Número de orden de pago sin guiones ni tipo de identificación
             content += re.sub("[^0-9]", "", payment.name).ljust(16)
             # 12 Importe comprobante (decimal 14, 85-98, obligatorio)
-            content += "%14.2f" % payment.payment_total
+            # Sin signo, como el resto de los importes de los dos archivos: en 20 un
+            # impuesto de retención tiene amount negativo y los apuntes van en negativo,
+            # así que todo lo que se informa se toma en valor absoluto.
+            content += "%14.2f" % abs(payment.payment_total)
             # 13 Filler (filler 14, 99-112, obligatorio)
             content += " " * 14
             # 14 Certificado original nro (string 25, 113-137, no obligatorio)

@@ -61,6 +61,7 @@ class AccountChartTemplate(models.AbstractModel):
             150000.0,
             taxes["tax_group_withholding_sire_foreign_profits"],
             "0001-00000001",
+            1,
         )
         if payment:
             # Datos que el F2003 informa del pago (campos 20, 21 y 22). es_sire se escribe
@@ -95,6 +96,7 @@ class AccountChartTemplate(models.AbstractModel):
             80000.0,
             taxes["tax_group_withholding_sire_suss"] + taxes["tax_group_withholding_sire_vat"],
             "0001-00000002",
+            2,
         )
 
     def _l10n_ar_txt_sire_demo_taxes(self, company):
@@ -128,7 +130,9 @@ class AccountChartTemplate(models.AbstractModel):
             taxes[xml_id] = tax
         return taxes
 
-    def _l10n_ar_txt_sire_demo_invoice_and_payment(self, company, partner, label, price_unit, taxes, number):
+    def _l10n_ar_txt_sire_demo_invoice_and_payment(
+        self, company, partner, label, price_unit, taxes, number, primer_certificado
+    ):
         """Factura de proveedor y su pago, con las retenciones que se le practican."""
         # Una factura argentina lleva un único impuesto del grupo de IVA por línea
         # (l10n_ar, account_move._check_argentinean_invoice_taxes).
@@ -142,12 +146,17 @@ class AccountChartTemplate(models.AbstractModel):
             ],
             limit=1,
         )
+        if not vat_tax:
+            _logger.warning("l10n_ar_txt_sire: sin impuesto de IVA de compras, no se carga la demo")
+            return None
         invoice = self.env["account.move"].create(
             {
                 "move_type": "in_invoice",
                 "partner_id": partner.id,
-                "invoice_date": fields.Date.today(),
-                "date": fields.Date.today(),
+                # Día 5: la primera quincena del mes es el período de la declaración que
+                # Odoo genera, así que la demo cae adentro de una y se ve en pantalla.
+                "invoice_date": fields.Date.today().replace(day=5),
+                "date": fields.Date.today().replace(day=5),
                 "l10n_latam_document_type_id": self.env["l10n_latam.document.type"]
                 .search([("code", "=", "1"), ("country_id", "=", self.env.ref("base.ar").id)], limit=1)
                 .id,
@@ -178,7 +187,7 @@ class AccountChartTemplate(models.AbstractModel):
                     "base_amount": price_unit,  # el neto de la factura, sin el IVA
                     # Sin secuencia en el impuesto, el pago pide el número del certificado
                     # al confirmarse (l10n_ar_tax, account_payment.action_post).
-                    **({} if tax.withholding_sequence_id else {"name": "0001-%08d" % (index + 1)}),
+                    **({} if tax.withholding_sequence_id else {"name": "0001-%08d" % (primer_certificado + index)}),
                 }
             )
             for index, tax in enumerate(taxes)
