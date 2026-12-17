@@ -425,8 +425,11 @@ class TestAfipConnection(TransactionCase):
 
     def test_45_check_certificate_match_with_dashed_vat_does_not_raise(self):
         """A company CUIT stored with dashes still matches the certificate CUIT."""
-        self.company_matching.partner_id.vat = "20-31393297-5"
-        self.assertEqual(self.company_matching.partner_id.vat, "20-31393297-5")
+        partner = self.company_matching.partner_id
+        # The VAT check compacts the number on write, so store it raw as legacy data would be
+        self.env.cr.execute("UPDATE res_partner SET vat = %s WHERE id = %s", ("20-31393297-5", partner.id))
+        partner.invalidate_recordset()
+        self.assertEqual(partner.vat, "20-31393297-5")
         try:
             self.company_matching._check_match_between_certificate_and_company()
         except UserError as exc:
