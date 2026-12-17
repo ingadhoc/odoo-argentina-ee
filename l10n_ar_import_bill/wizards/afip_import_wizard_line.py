@@ -35,7 +35,7 @@ class AfipImportWizardLine(models.TransientModel):
     exento = fields.Float(string="Exempt")
     cae = fields.Char("CAE")
 
-    @api.depends("invoice_number", "partner_vat")
+    @api.depends("invoice_number", "partner_vat", "partner_identification_type")
     def _compute_exists(self):
         for line in self:
             # Determine move types based on journal type
@@ -44,17 +44,36 @@ class AfipImportWizardLine(models.TransientModel):
             else:
                 move_types = ["in_refund", "in_invoice"]
 
+            anonymous_partner = line._get_anonymous_final_consumer()
+            if anonymous_partner:
+                partner_domain = [("partner_id", "=", anonymous_partner.id)]
+            else:
+                partner_domain = [("partner_id.vat", "=", line.partner_vat)]
+
             existing_invoice = line.env["account.move"].search(
                 [
                     ("move_type", "in", move_types),
                     ("display_name", "ilike", line.invoice_number),
-                    ("partner_id.vat", "=", line.partner_vat),
                     ("company_id", "=", line.wizard_id.company_id.id),
-                ],
+                ]
+                + partner_domain,
                 limit=1,
             )
 
             line.exists = bool(existing_invoice)
+
+    def _get_anonymous_final_consumer(self):
+        """Return 'Consumidor Final Anónimo' when the receiver has ARCA document type 99, else an empty recordset."""
+        self.ensure_one()
+        try:
+            # pandas may give the code as a float, which reaches this Char field as "99.0"
+            is_anonymous = float(self.partner_identification_type) == 99
+        except (TypeError, ValueError):
+            is_anonymous = False
+        if not is_anonymous:
+            return self.env["res.partner"]
+        # par_cfa is noupdate data, so it can be missing in some databases
+        return self.env.ref("l10n_ar.par_cfa", raise_if_not_found=False) or self.env["res.partner"]
 
     def _get_partner_by_vat(self):
         """
@@ -63,6 +82,10 @@ class AfipImportWizardLine(models.TransientModel):
         :return: id del proveedor
         """
         self.ensure_one()
+
+        anonymous_partner = self._get_anonymous_final_consumer()
+        if anonymous_partner:
+            return anonymous_partner
 
         partner = self.env["res.partner"].search([("vat", "=", self.partner_vat)], limit=1)
 
