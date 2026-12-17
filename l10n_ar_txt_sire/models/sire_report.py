@@ -55,7 +55,8 @@ class L10n_ArSireReportHandler(models.AbstractModel):
                 )
             )
 
-    # Los grupos de impuestos de l10n_ar_account_reports que marcan estas retenciones:
+    # Los grupos de impuestos de l10n_ar_account_reports que marcan estas retenciones, y
+    # que se miran sobre el impuesto de liquidación del apunte (ver _sire_lines):
     # "Retenciones de Ganancias Beneficiarios del Exterior Sire" y "Retenciones de SUSS
     # Sire". Son la única marca que decide qué entra en cada archivo: un impuesto informa
     # el archivo de su grupo, y ninguno informa los dos.
@@ -101,6 +102,21 @@ class L10n_ArSireReportHandler(models.AbstractModel):
                 )
             )
         return groups
+
+    def _sire_lines(self, xml_id, options):
+        """Los apuntes que informa cada archivo.
+
+        El grupo se mira sobre el impuesto de liquidación y no sobre el de la línea. En
+        una base que viene del salto, el impuesto de la línea puede estar archivado y el
+        que vale es el de la alícuota del contacto
+        (``l10n_ar_account_reports_backward_comp``). Es el mismo impuesto del que sale el
+        régimen, así que lo que entra al archivo y lo que se informa no se separan.
+        """
+        company_ids = self.env["account.report"].get_report_company_ids(options)
+        groups = self._sire_tax_groups(xml_id, company_ids)
+        domain = self._sire_base_domain() + get_standard_lines_domain(company_ids, options)
+        lines = self.env["account.move.line"].search(domain, order="date asc, id asc")
+        return lines.filtered(lambda line: line._get_settlement_tax(date=line.date).tax_group_id in groups)
 
     def _sire_company_vat(self, company):
         """CUIT del agente de retención, sin separadores."""
@@ -161,14 +177,7 @@ class L10n_ArSireReportHandler(models.AbstractModel):
         return "".join(self._get_sire_foreign_profits_txt_content(move_lines)).encode("ISO-8859-1", "ignore")
 
     def _sire_foreign_profits_get_txt_lines(self, options):
-        # Las retenciones del F2003 se reconocen por su grupo de impuestos, y por nada más.
-        company_ids = self.env["account.report"].get_report_company_ids(options)
-        domain = (
-            self._sire_base_domain()
-            + [("tax_line_id.tax_group_id", "in", self._sire_tax_groups(self.SIRE_TAX_GROUP_F2003, company_ids).ids)]
-            + get_standard_lines_domain(company_ids, options)
-        )
-        return self.env["account.move.line"].search(domain, order="date asc, id asc")
+        return self._sire_lines(self.SIRE_TAX_GROUP_F2003, options)
 
     def _sire_foreign_profits_validations(self, move_lines):
         """Validaciones del F2003. Si no hay errores este método no devuelve nada; si
@@ -361,15 +370,7 @@ class L10n_ArSireReportHandler(models.AbstractModel):
         return "".join(self._get_sire_suss_txt_content(move_lines)).encode("ISO-8859-1", "ignore")
 
     def _sire_suss_get_txt_lines(self, options):
-        # Las retenciones del F2004 se reconocen por su grupo de impuestos, igual que las
-        # del F2003.
-        company_ids = self.env["account.report"].get_report_company_ids(options)
-        domain = (
-            self._sire_base_domain()
-            + [("tax_line_id.tax_group_id", "in", self._sire_tax_groups(self.SIRE_TAX_GROUP_F2004, company_ids).ids)]
-            + get_standard_lines_domain(company_ids, options)
-        )
-        return self.env["account.move.line"].search(domain, order="date asc, id asc")
+        return self._sire_lines(self.SIRE_TAX_GROUP_F2004, options)
 
     def _get_sire_suss_txt_content(self, move_lines):
         """Devuelve los registros del F2004, según el apartado 4 de la especificación
