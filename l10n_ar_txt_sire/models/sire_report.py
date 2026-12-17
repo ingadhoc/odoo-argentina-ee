@@ -55,8 +55,7 @@ class L10n_ArSireReportHandler(models.AbstractModel):
                 )
             )
 
-    # Los grupos de impuestos de l10n_ar_account_reports que marcan estas retenciones, y
-    # que se miran sobre el impuesto de liquidación del apunte (ver _sire_lines):
+    # Los grupos de impuestos de l10n_ar_account_reports que marcan estas retenciones:
     # "Retenciones de Ganancias Beneficiarios del Exterior Sire" y "Retenciones de SUSS
     # Sire". Son la única marca que decide qué entra en cada archivo: un impuesto informa
     # el archivo de su grupo, y ninguno informa los dos.
@@ -70,8 +69,8 @@ class L10n_ArSireReportHandler(models.AbstractModel):
     def _sire_base_domain(self):
         """Retenciones nacionales sobre pagos a proveedores, sin jurisdicción.
 
-        Es la parte común de las dos presentaciones; cada una le suma cómo reconoce sus
-        impuestos. Se pide el pago: de un asiento manual no se puede sacar ni el
+        Es la parte común de las dos presentaciones; cada una le suma su grupo de
+        impuestos (``_sire_lines``). Se pide el pago: de un asiento manual no se puede sacar ni el
         comprobante ni la base de cálculo, y el registro saldría con datos falsos.
         """
         return [
@@ -104,19 +103,18 @@ class L10n_ArSireReportHandler(models.AbstractModel):
         return groups
 
     def _sire_lines(self, xml_id, options):
-        """Los apuntes que informa cada archivo.
+        """Los apuntes que informa cada archivo, por el grupo del impuesto de la línea.
 
-        El grupo se mira sobre el impuesto de liquidación y no sobre el de la línea. En
-        una base que viene del salto, el impuesto de la línea puede estar archivado y el
-        que vale es el de la alícuota del contacto
-        (``l10n_ar_account_reports_backward_comp``). Es el mismo impuesto del que sale el
-        régimen, así que lo que entra al archivo y lo que se informa no se separan.
+        Es el mismo impuesto del que sale el régimen (``_sire_regime``), así que lo que
+        entra al archivo y lo que se informa no se pueden separar.
         """
         company_ids = self.env["account.report"].get_report_company_ids(options)
-        groups = self._sire_tax_groups(xml_id, company_ids)
-        domain = self._sire_base_domain() + get_standard_lines_domain(company_ids, options)
-        lines = self.env["account.move.line"].search(domain, order="date asc, id asc")
-        return lines.filtered(lambda line: line._get_settlement_tax(date=line.date).tax_group_id in groups)
+        domain = (
+            self._sire_base_domain()
+            + [("tax_line_id.tax_group_id", "in", self._sire_tax_groups(xml_id, company_ids).ids)]
+            + get_standard_lines_domain(company_ids, options)
+        )
+        return self.env["account.move.line"].search(domain, order="date asc, id asc")
 
     def _sire_company_vat(self, company):
         """CUIT del agente de retención, sin separadores."""
@@ -126,9 +124,11 @@ class L10n_ArSireReportHandler(models.AbstractModel):
         """Código de régimen del impuesto de la línea, de tres dígitos.
 
         Sale del impuesto y no de una tabla de porcentajes: un mismo porcentaje puede
-        corresponder a más de un régimen.
+        corresponder a más de un régimen. Es el mismo impuesto con el que se elige el
+        apunte (``_sire_lines``), así que lo que entra al archivo y lo que se informa no
+        se pueden separar.
         """
-        tax = line._get_settlement_tax(date=line.date)
+        tax = line.tax_line_id
         if not tax.l10n_ar_code:
             field_label = tax._fields["l10n_ar_code"].string
             raise RedirectWarning(
