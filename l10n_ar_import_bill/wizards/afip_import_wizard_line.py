@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.addons.l10n_ar.tools.partner_identifiers import AR_SIGD_AFIP_CODE
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
@@ -102,15 +103,17 @@ class AfipImportWizardLine(models.TransientModel):
     def _existing_invoices(self, move_types, identifiers, partners_by_document):
         """The invoices already on file for this line's document."""
         self.ensure_one()
-        identifier = identifiers[self.id]
-        # The name only joins the key when there is no document: otherwise two lines of
-        # the same supplier with the name spelled differently would resolve twice.
-        cache_key = identifier if identifier[1] else (*identifier, self._partner_name_key())
-        if cache_key not in partners_by_document:
-            # An ARCA listing repeats the same supplier on many lines, and resolving one
-            # document costs a couple of queries: it is resolved once per supplier.
-            partners_by_document[cache_key] = self._find_partners(identifier)
-        partners = partners_by_document[cache_key]
+        partners = self._get_anonymous_final_consumer()
+        if not partners:
+            identifier = identifiers[self.id]
+            # The name only joins the key when there is no document: otherwise two lines of
+            # the same supplier with the name spelled differently would resolve twice.
+            cache_key = identifier if identifier[1] else (*identifier, self._partner_name_key())
+            if cache_key not in partners_by_document:
+                # An ARCA listing repeats the same supplier on many lines, and resolving one
+                # document costs a couple of queries: it is resolved once per supplier.
+                partners_by_document[cache_key] = self._find_partners(identifier)
+            partners = partners_by_document[cache_key]
         if not partners:
             return self.env["account.move"]
 
@@ -248,9 +251,26 @@ class AfipImportWizardLine(models.TransientModel):
         self.ensure_one()
         return self._find_partners(identifier)[:1]
 
+    def _get_anonymous_final_consumer(self):
+        """Return 'Consumidor Final Anónimo' when the receiver has ARCA document type 99, else an empty recordset."""
+        self.ensure_one()
+        try:
+            # pandas may give the code as a float, which reaches this Char field as "99.0"
+            is_anonymous = float(self.partner_identification_type) == float(AR_SIGD_AFIP_CODE)
+        except (TypeError, ValueError):
+            is_anonymous = False
+        if not is_anonymous:
+            return self.env["res.partner"]
+        # par_cfa is noupdate data, so it can be missing in some databases
+        return self.env.ref("l10n_ar.par_cfa", raise_if_not_found=False) or self.env["res.partner"]
+
     def _get_partner_by_vat(self):
         """The contact for this line, created if no one carries its document yet."""
         self.ensure_one()
+
+        anonymous_partner = self._get_anonymous_final_consumer()
+        if anonymous_partner:
+            return anonymous_partner
 
         identifier = self._get_identifier()
         partner = self._find_partner(identifier)
