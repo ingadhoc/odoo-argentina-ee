@@ -214,3 +214,30 @@ class TestAfipImportWizard(TestArCommon):
             "Every document of the listing is recognized as already imported",
         )
         self.assertEqual(otra_vez.total_bills_to_create, 0)
+
+    def test_sale_anonymous_final_consumer(self):
+        """Issued invoices with receiver document type 99 go to 'Consumidor Final Anónimo'."""
+        cfa = self.env.ref("l10n_ar.par_cfa")
+        wizard = self.env["afip.import.wizard"].create(
+            {
+                "journal_id": self.company_data["default_journal_sale"].id,
+                "company_id": self.env.company.id,
+            }
+        )
+        line_99, line_99_float = self.env["afip.import.wizard.line"].create(
+            [
+                {
+                    "wizard_id": wizard.id,
+                    "invoice_number": "00006-00000004",
+                    "partner_vat": "0",
+                    "partner_identification_type": code,
+                    "partner_name": "nan",
+                }
+                for code in ("99", "99.0")
+            ]
+        )
+        partner_count = self.env["res.partner"].search_count([])
+
+        self.assertEqual(line_99._get_partner_by_vat(), cfa)
+        self.assertEqual(line_99_float._get_partner_by_vat(), cfa)
+        self.assertEqual(self.env["res.partner"].search_count([]), partner_count, "No contact should be created")
