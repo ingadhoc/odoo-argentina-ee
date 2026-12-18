@@ -82,7 +82,7 @@ class L10nArPayrollDemo(models.AbstractModel):
                 "work_email": "colaborador.adhoc@example.com",
                 "job_title": "Analista administrativo",
                 "tz": TZ,
-                "ssnid": "20301234563",
+                "identification_id": "20-30123456-3",
                 "l10n_ar_file_number": "0001",
                 "l10n_ar_seniority_date": date(2024, 3, 1),
                 "l10n_ar_condition_id": afip("1", "Servicios Comunes"),
@@ -234,6 +234,9 @@ class L10nArPayrollDemo(models.AbstractModel):
         run.slip_ids.filtered(lambda s: s.state != "paid").action_payslip_paid()
 
     def _demo_lsd(self, run):
+        # Each company sets the concepts of its ARCA account; the demo uses the rule codes.
+        for rule in run.slip_ids.line_ids.salary_rule_id.filtered(lambda r: not r.l10n_ar_lsd_code):
+            rule.l10n_ar_lsd_code = rule.code
         wizard = self.env["l10n_ar.lsd.wizard"].create({"run_ids": [Command.set(run.ids)]})
         wizard.action_generate()
         self.env["ir.attachment"].create(

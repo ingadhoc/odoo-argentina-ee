@@ -9,7 +9,7 @@
                 <page name="l10n_ar_payroll" string="Payroll Book" groups="hr_payroll.group_hr_payroll_user">
                     <group>
                         <group>
-                            <field name="ssnid" string="CUIL"/>
+                            <field name="identification_id" string="CUIL"/>
                             <field name="l10n_ar_file_number"/>
                             <field name="l10n_ar_seniority_date"/>
                         </group>
