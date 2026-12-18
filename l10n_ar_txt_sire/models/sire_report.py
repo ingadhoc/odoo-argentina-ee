@@ -72,12 +72,20 @@ class L10n_ArSireReportHandler(models.AbstractModel):
         Es la parte común de las dos presentaciones; cada una le suma su grupo de
         impuestos (``_sire_lines``). Se pide el pago: de un asiento manual no se puede sacar ni el
         comprobante ni la base de cálculo, y el registro saldría con datos falsos.
+
+        Las dos últimas condiciones son las mismas con las que las secciones «SIRE
+        (Agente)» arman la declaración (``l10n_ar_account_reports/data/sire_report.xml``):
+        las retenciones de ganancias de sujetos del país y las que llevan código de
+        tributo 06 se informan en otras presentaciones. Si acá no estuvieran, un impuesto
+        del grupo que cae en esas exclusiones entraría al archivo sin verse en pantalla.
         """
         return [
             ("tax_line_id.is_withholding_tax", "=", True),
             ("tax_line_id.type_tax_use", "=", "purchase"),
             ("tax_line_id.l10n_ar_state_id", "=", False),
             ("tax_line_id.country_code", "=", "AR"),
+            ("tax_line_id.l10n_ar_withholding_tax_type", "not in", ["earnings", "earnings_scale"]),
+            ("tax_line_id.l10n_ar_tribute_afip_code", "!=", "06"),
             ("payment_id", "!=", False),
         ]
 
@@ -260,8 +268,25 @@ class L10n_ArSireReportHandler(models.AbstractModel):
                     button_text=_("Editar contacto"),
                 )
 
+            # El código de alícuota es obligatorio. Solo lo completa el onchange
+            # ``_compute_sire_fields``, que no corre cuando el pago se crea por código, así
+            # que puede faltar en un pago válido; sin él no hay con qué completar el campo 21.
+            if not payment.sire_codigo_alicuota:
+                field_label = payment._fields["sire_codigo_alicuota"].string
+                raise RedirectWarning(
+                    message=_(
+                        "El pago '%(payment_name)s' (id: %(payment_id)s) no tiene"
+                        " '%(field_label)s' establecido. Es obligatorio para generar el archivo txt SIRE.",
+                        payment_name=payment.display_name,
+                        payment_id=payment.id,
+                        field_label=field_label,
+                    ),
+                    action=payment.get_record_default_action(),
+                    button_text=_("Ver pago"),
+                )
+
             # El código de alícuota se encuentra entre 1 y 83 si no aplica CDI.
-            if not payment.sire_aplica_cdi and int(payment.sire_codigo_alicuota or "0") > 83:
+            if not payment.sire_aplica_cdi and int(payment.sire_codigo_alicuota) > 83:
                 raise UserError(
                     _(
                         "El pago %(payment_name)s (id: %(payment_id)s) debe tener código de alícuota"
@@ -329,7 +354,7 @@ class L10n_ArSireReportHandler(models.AbstractModel):
             # 20 Aplica CDI (boolean 1, 223-223, obligatorio)
             content += "1" if payment.sire_aplica_cdi else "0"
             # 21 Código de alícuota (integer, 4, 224-227, obligatorio)
-            content += (payment.sire_codigo_alicuota or "").zfill(4)
+            content += payment.sire_codigo_alicuota.zfill(4)
             # 22 Aplica acrecentamiento (boolean, 1, 228-228)
             content += "1" if payment.sire_aplica_acrecentamiento else "0"
             # 23 Retenido clave nif (string 50, 229-278, obligatorio)
