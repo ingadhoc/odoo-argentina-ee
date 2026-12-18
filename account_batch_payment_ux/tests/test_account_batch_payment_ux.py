@@ -115,3 +115,21 @@ class TestAccountBatchPaymentUx(AccountTestInvoicingCommon):
             self.assertEqual(batch.state, "draft")
             self.assertEqual(batch.payment_ids.mapped("state"), payment_states)
             self.assertEqual(len(batch.payment_ids), 2)
+
+    def test_error_message_names_the_valid_state(self):
+        """Behaviors:
+        - Given payments that cannot join a batch, the message names the valid state as the payment shows it.
+        """
+        payment = self.env["account.payment"].create(
+            {
+                "amount": 100.0,
+                "payment_type": "inbound",
+                "partner_type": "customer",
+                "partner_id": self.partner_a.id,
+                "journal_id": self.company_data["default_journal_bank"].id,
+            }
+        )
+        wizard = self.env["account.create.batch.error.wizard"].create({"payment_ids": [Command.set(payment.ids)]})
+        labels = dict(payment._fields["state"]._description_selection(self.env))
+        for state in payment._valid_payment_states():
+            self.assertIn(f'"{labels[state]}"', wizard.error_message)
