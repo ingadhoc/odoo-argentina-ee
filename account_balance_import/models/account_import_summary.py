@@ -68,3 +68,7 @@ class AccountImportSummary(models.TransientModel):
                 },
             },
         }
+
+    def action_open_arca_journal_wizard(self):
+        """Hook for localizations with their own journal creation wizard."""
+        return self.action_open_journal_dashboard()
