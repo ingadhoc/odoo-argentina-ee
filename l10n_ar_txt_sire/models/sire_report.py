@@ -222,7 +222,7 @@ class L10n_ArSireReportHandler(models.AbstractModel):
             # del contacto y no ``is_company``: en 20 ``is_company`` es calculado a partir
             # del identificador fiscal, que a un beneficiario del exterior muchas veces no
             # se le carga, así que una empresa del exterior se informaría como persona
-            # física. Decisión de mt y pam, 18/12 (tarea 78163).
+            # física.
             pais = line.partner_id.country_id
             if not line.partner_id.sire_person_type:
                 field_label = line.partner_id._fields["sire_person_type"].string
@@ -451,7 +451,7 @@ class L10n_ArSireReportHandler(models.AbstractModel):
             content += re.sub("[^0-9]", "", payment_name).ljust(16)
             # 12 Importe comprobante (decimal 14, 85-98, obligatorio)
             # La base de cálculo de la retención: ARCA valida que el campo 13 sea menor o
-            # igual que este, y con el importe del pago la validación no cerraba (task 65759).
+            # igual que este, y con el importe del pago la validación no cerraba.
             content += "%014.2f" % abs(line.withholding_id.base_amount)
             # 13 Importe retención (decimal 14, 99-112, obligatorio)
             content += "%014.2f" % abs(line.balance)
