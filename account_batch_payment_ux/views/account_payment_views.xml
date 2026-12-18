@@ -4,4 +4,15 @@
     <record id="account_batch_payment.view_account_payment_tree_popup_inherit_account_batch_payment" model="ir.ui.view">
         <field name="priority">20</field>
     </record>
+
+    <record id="view_account_payment_search_not_reconciled" model="ir.ui.view">
+        <field name="name">account.payment.search.not.reconciled</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_search"/>
+        <field name="arch" type="xml">
+            <filter name="not_reconciled" position="attributes">
+                <attribute name="string">Not reconciled</attribute>
+            </filter>
+        </field>
+    </record>
 </odoo>

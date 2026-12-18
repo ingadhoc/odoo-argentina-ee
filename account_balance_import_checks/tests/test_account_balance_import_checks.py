@@ -218,8 +218,8 @@ class TestAccountBalanceImportChecks(TransactionCase):
 
         # Validar que todos los pagos quedaron confirmados
         self.assertTrue(
-            all(payment.state == "paid" for payment in generated_payments),
-            "Todos los pagos deberían estar en paid",
+            all(payment.move_id.state == "posted" for payment in generated_payments),
+            "Todos los pagos deberían estar posteados",
         )
 
         # Validar que son pagos de tipo outbound (salientes)
@@ -299,10 +299,10 @@ class TestAccountBalanceImportChecks(TransactionCase):
         # Validate 2 payments were generated
         self.assertEqual(len(generated_payments), 2, "Should have created 2 payments")
 
-        # Validate all payments are paid and their checks are on hand in the cash journal
+        # Validate all payments are posted and their checks are on hand in the cash journal
         self.assertTrue(
-            all(payment.state == "paid" for payment in generated_payments),
-            "All payments should be in paid state",
+            all(payment.move_id.state == "posted" for payment in generated_payments),
+            "All payments should be posted",
         )
         self.assertTrue(
             all(
