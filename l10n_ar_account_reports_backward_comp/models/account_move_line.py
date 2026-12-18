@@ -12,10 +12,28 @@ def _period_distance(partner_tax, date):
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
+    def _get_regime_tax(self):
+        """Tax of the regime applied to a migrated earnings withholding of 16/17, if the line has one."""
+        regime_code = self.withholding_id.regime_code
+        earnings_types = ["earnings", "earnings_scale"]
+        # only an earnings withholding has a regime: the IIBB and VAT reports ask for it line by line too
+        if not regime_code or self.tax_line_id.l10n_ar_withholding_tax_type not in earnings_types:
+            return self.env["account.tax"]
+        return self.env["account.tax"].search(
+            [
+                *self.env["account.tax"]._check_company_domain(self.company_id),
+                ("l10n_ar_code", "=", regime_code),
+                ("l10n_ar_withholding_tax_type", "in", earnings_types),
+                ("type_tax_use", "=", "purchase"),
+            ],
+            limit=1,
+        )
+
     def _get_settlement_tax(self, date=None, nearest_period=False):
         # is_backward_tax lo usamos para partner aliquot
         if not self.tax_line_id.is_backward_tax:
-            return self.tax_line_id
+            # migrated earnings withholding: the tax of the regime that was applied
+            return self._get_regime_tax() or self.tax_line_id
         if self.tax_line_id.active:
             # Si el impuesto del apunte está activo entonces no fue migrado (el apunte fue creado en la nueva versión)
             # por lo tanto devolvemos el impuesto del apunte y no lo buscamos en el contacto
@@ -27,6 +45,9 @@ class AccountMoveLine(models.Model):
         date = date or self.date
         earnings_types = ["earnings", "earnings_scale"]
         is_earnings = self.tax_line_id.l10n_ar_withholding_tax_type in earnings_types
+        # the regime applied wins over the partner aliquot (the regime the partner has today)
+        if regime_tax := self._get_regime_tax():
+            return regime_tax
         if self.tax_line_id.l10n_ar_withholding_tax_type == "earnings":
             if partner_tax := partner_field.filtered(
                 lambda x: x.company_id == self.company_id
