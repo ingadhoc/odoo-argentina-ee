@@ -1,3 +1,4 @@
+from odoo import fields
 from odoo.addons.l10n_ar_account_reports.tests.common import TestL10nArAccountReportsCommon
 from odoo.tests import tagged
 
@@ -33,7 +34,28 @@ class TestBackwardRegime(TestL10nArAccountReportsCommon):
         self.assertEqual(self._sicore_regime_field(), self._expected_field(self.regime_tax))
 
     def test_regime_wins_over_the_partner_aliquot_on_an_archived_backward_tax(self):
+        partner_aliquot = self._company_tax("ex_tax_withholding_profits_regimen_21_insc")
+        self.env["l10n_ar.partner.tax"].create(
+            {
+                "partner_id": self.move_line.partner_id.id,
+                "tax_id": partner_aliquot.id,
+                "company_id": self.company_ri.id,
+                "from_date": fields.Date.to_date("2035-01-01"),
+                "to_date": fields.Date.to_date("2035-12-31"),
+            }
+        )
         self.tax_withholding_earnings.write({"is_backward_tax": True, "active": False})
+        self.assertEqual(self.move_line._get_settlement_tax(), partner_aliquot)
+
         self.payment.withholding_line_ids.regime_code = self.regime_tax.l10n_ar_code
 
         self.assertEqual(self.move_line._get_settlement_tax(), self.regime_tax)
+
+    def test_regime_code_on_a_withholding_that_is_not_earnings_is_ignored(self):
+        iibb_tax = self.withholding_taxes["C"]
+        payment = self._create_payment_with_withholdings(iibb_tax, "2035-02-11")
+        move_line = self._tax_move_lines(payment.move_id, iibb_tax)
+
+        payment.withholding_line_ids.regime_code = self.regime_tax.l10n_ar_code
+
+        self.assertEqual(move_line._get_settlement_tax(), iibb_tax)

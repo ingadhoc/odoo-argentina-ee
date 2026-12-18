@@ -15,13 +15,15 @@ class AccountMoveLine(models.Model):
     def _get_regime_tax(self):
         """Tax of the regime applied to a migrated earnings withholding of 16/17, if the line has one."""
         regime_code = self.withholding_id.regime_code
-        if not regime_code:
+        earnings_types = ["earnings", "earnings_scale"]
+        # only an earnings withholding has a regime: the IIBB and VAT reports ask for it line by line too
+        if not regime_code or self.tax_line_id.l10n_ar_withholding_tax_type not in earnings_types:
             return self.env["account.tax"]
         return self.env["account.tax"].search(
             [
                 *self.env["account.tax"]._check_company_domain(self.company_id),
                 ("l10n_ar_code", "=", regime_code),
-                ("l10n_ar_withholding_tax_type", "in", ["earnings", "earnings_scale"]),
+                ("l10n_ar_withholding_tax_type", "in", earnings_types),
                 ("type_tax_use", "=", "purchase"),
             ],
             limit=1,
@@ -44,7 +46,7 @@ class AccountMoveLine(models.Model):
         earnings_types = ["earnings", "earnings_scale"]
         is_earnings = self.tax_line_id.l10n_ar_withholding_tax_type in earnings_types
         # the regime applied wins over the partner aliquot (the regime the partner has today)
-        if is_earnings and (regime_tax := self._get_regime_tax()):
+        if regime_tax := self._get_regime_tax():
             return regime_tax
         if self.tax_line_id.l10n_ar_withholding_tax_type == "earnings":
             if partner_tax := partner_field.filtered(
