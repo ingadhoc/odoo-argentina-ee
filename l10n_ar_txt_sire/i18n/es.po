@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 13:28+0000\n"
-"PO-Revision-Date: 2026-12-16 13:28+0000\n"
+"POT-Creation-Date: 2026-12-18 12:44+0000\n"
+"PO-Revision-Date: 2026-12-18 12:44+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -61,7 +61,7 @@ msgid ""
 "\n"
 "   1. Cada impuesto de retención tiene que estar en el grupo de impuestos del archivo que lo informa: \"Retenciones de Ganancias Beneficiarios del Exterior Sire\" o \"Retenciones de SUSS Sire\". Los dos grupos los crea ``l10n_ar_account_reports`` al cargar el plan de cuentas, y son los mismos con los que la declaración \"SIRE (Agente)\" arma sus secciones, así que el archivo informa lo que se ve en pantalla. Un impuesto fuera de esos grupos no entra en ningún archivo.\n"
 "   2. El impuesto tiene que tener el código de régimen en el campo \"Código\" de la solapa \"Opciones avanzadas\". De ahí sale el campo \"Régimen\" de los dos archivos.\n"
-"   3. Para el F2003, el contacto debe tener país y, si es persona física, país de nacimiento y fecha de nacimiento en la solapa \"Datos Fiscales\" de la vista formulario del contacto. Estos dos datos no se piden al guardar el contacto sino al momento de generar el archivo txt, que es cuando la especificación SIRE los exige (campos 28 y 29, obligatorios cuando el retenido es persona física).\n"
+"   3. Para el F2003, el contacto debe tener país y \"Tipo de persona SIRE\" (Física o Jurídica) en la solapa \"Datos Fiscales\" de la vista formulario del contacto. Ese campo decide el tipo de persona que informa el archivo (campo 27) y cuál de los dos CUIT del país se usa como clave del retenido (campo 23). Si es persona física, además hacen falta país de nacimiento y fecha de nacimiento. Estos datos no se piden al guardar el contacto sino al momento de generar el archivo txt, que es cuando la especificación SIRE los exige (campos 28 y 29, obligatorios cuando el retenido es persona física).\n"
 "   4. Para el F2003, establecer \"Sire Codigo Alicuota\" en la solapa \"Datos Fiscales\" de la vista formulario del contacto. Si no lo establece entonces en el pago será requerido que lo establezca.\n"
 "\n"
 "Usage\n"
@@ -118,6 +118,16 @@ msgstr ""
 #: model:ir.model,name:l10n_ar_txt_sire.model_l10n_ar_sire_report_handler
 msgid "Argentinian SIRE Report Custom Handler"
 msgstr "Gestor personalizado de informes Argentinos SIRE"
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_res_partner__sire_person_type
+#: model:ir.model.fields,help:l10n_ar_txt_sire.field_res_users__sire_person_type
+msgid ""
+"Campo para archivo txt Ganancias SIRE. Decide el tipo de persona que informa"
+" el F2003 (campo 27), cuál de los dos CUIT del país se usa como clave del "
+"retenido (campo 23) y si se piden el país y la fecha de nacimiento (campos "
+"28 y 29)."
+msgstr ""
 
 #. module: l10n_ar_txt_sire
 #: model:ir.model.fields,help:l10n_ar_txt_sire.field_account_payment__sire_aplica_cdi
@@ -182,6 +192,14 @@ msgid ""
 "El contacto '%(name)s' (id: %(id)s) es persona física, por lo que debe tener"
 " país de nacimiento y fecha de nacimiento establecidos para generar el "
 "archivo txt SIRE."
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#. odoo-python
+#: code:addons/l10n_ar_txt_sire/models/sire_report.py:0
+msgid ""
+"El contacto '%(name)s' (id: %(id)s) no tiene '%(field_label)s' establecido. "
+"Es obligatorio para generar el archivo txt SIRE."
 msgstr ""
 
 #. module: l10n_ar_txt_sire
@@ -252,11 +270,21 @@ msgid "Fecha de Nacimiento"
 msgstr ""
 
 #. module: l10n_ar_txt_sire
+#: model:ir.model.fields.selection,name:l10n_ar_txt_sire.selection__res_partner__sire_person_type__f
+msgid "Física"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
 #: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_chart_template__id
 #: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_account_payment__id
 #: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_l10n_ar_sire_report_handler__id
 #: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__id
 msgid "ID"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields.selection,name:l10n_ar_txt_sire.selection__res_partner__sire_person_type__j
+msgid "Jurídica"
 msgstr ""
 
 #. module: l10n_ar_txt_sire
@@ -315,6 +343,12 @@ msgid ""
 "Solo puede generar el archivo de retenciones SIRE para contactos con "
 "responsabilidad ARCA: 'Cliente / Proveedor del Exterior'. Contacto: %(name)s"
 " (id: %(id)s)"
+msgstr ""
+
+#. module: l10n_ar_txt_sire
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_partner__sire_person_type
+#: model:ir.model.fields,field_description:l10n_ar_txt_sire.field_res_users__sire_person_type
+msgid "Tipo de persona SIRE"
 msgstr ""
 
 #. module: l10n_ar_txt_sire
