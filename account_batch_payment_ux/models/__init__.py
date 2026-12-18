@@ -3,4 +3,5 @@
 # directory
 ##############################################################################
 from . import account_batch_payment
+from . import account_create_batch_error_wizard
 from . import account_payment
