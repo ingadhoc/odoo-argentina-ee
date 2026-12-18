@@ -210,9 +210,26 @@ class L10n_ArSireReportHandler(models.AbstractModel):
                 )
 
             # La clave del retenido es el CUIT del país del sujeto, y cuál de los dos se
-            # informa depende de si es persona física o jurídica.
+            # informa depende de si es persona física o jurídica. Lo dice un campo propio
+            # del contacto y no ``is_company``: en 20 ``is_company`` es calculado a partir
+            # del identificador fiscal, que a un beneficiario del exterior muchas veces no
+            # se le carga, así que una empresa del exterior se informaría como persona
+            # física. Decisión de mt y pam, 18/12 (tarea 78163).
             pais = line.partner_id.country_id
-            es_persona = not line.partner_id.is_company
+            if not line.partner_id.sire_person_type:
+                field_label = line.partner_id._fields["sire_person_type"].string
+                raise RedirectWarning(
+                    message=_(
+                        "El contacto '%(name)s' (id: %(id)s) no tiene '%(field_label)s' establecido."
+                        " Es obligatorio para generar el archivo txt SIRE.",
+                        name=line.partner_id.name,
+                        id=line.partner_id.id,
+                        field_label=field_label,
+                    ),
+                    action=line.partner_id.get_record_default_action(),
+                    button_text=_("Editar contacto"),
+                )
+            es_persona = line.partner_id.sire_person_type == "F"
             if es_persona and not pais.l10n_ar_natural_vat:
                 raise RedirectWarning(
                     message=_("El país '%s' no tiene IVA Persona Física establecido.", pais.name),
@@ -262,7 +279,7 @@ class L10n_ArSireReportHandler(models.AbstractModel):
             content = ""
             payment = line.payment_id
             pais = line.partner_id.country_id
-            es_persona = not line.partner_id.is_company
+            es_persona = line.partner_id.sire_person_type == "F"
             company_vat = self._sire_company_vat(payment.company_id)
 
             fecha_impuesto = line.date.strftime("%d/%m/%Y")

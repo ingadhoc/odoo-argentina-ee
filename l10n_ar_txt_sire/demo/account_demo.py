@@ -41,8 +41,8 @@ class AccountChartTemplate(models.AbstractModel):
             return
 
         # F2003: proveedor del exterior, con la retención de ganancias de beneficiarios
-        # del exterior. El contacto es una compañía, así que el archivo lo informa como
-        # persona jurídica y no pide datos de nacimiento.
+        # del exterior. El contacto se informa como persona jurídica, así que el archivo
+        # no pide datos de nacimiento.
         foreign = self.env["res.partner"].create(
             {
                 "name": "demo - sire Consultora del Exterior LLC",
@@ -51,6 +51,7 @@ class AccountChartTemplate(models.AbstractModel):
                 "street": "1200 Brickell Ave",
                 "city": "Miami",
                 "l10n_ar_afip_responsibility_type_id": self.env.ref("l10n_ar.res_EXT_Prov").id,
+                "sire_person_type": "J",
                 "supplier_rank": 1,
             }
         )

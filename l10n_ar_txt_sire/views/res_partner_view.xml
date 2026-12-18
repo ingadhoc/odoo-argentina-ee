@@ -6,12 +6,12 @@
         <field name="inherit_id" ref="l10n_ar_ux.view_partner_property_form"/>
         <field name="arch" type="xml">
             <field name="impuestos_padron" position="after">
-                <field name="is_company" invisible="1"/>
                 <field name="sire_aplica_cdi"/>
                 <field name="sire_aplica_acrecentamiento"/>
                 <field name="sire_codigo_alicuota"/>
-                <field name="sire_born_country_id" invisible="is_company"/>
-                <field name="sire_birthdate" invisible="is_company"/>
+                <field name="sire_person_type"/>
+                <field name="sire_born_country_id" invisible="sire_person_type != 'F'"/>
+                <field name="sire_birthdate" invisible="sire_person_type != 'F'"/>
             </field>
         </field>
     </record>
