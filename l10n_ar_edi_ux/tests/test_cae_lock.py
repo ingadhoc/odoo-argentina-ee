@@ -10,7 +10,7 @@ class TestCaeLock(TestArEdiCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.partner = cls.res_partner_adhoc
-        cls.journal = cls._create_journal("wsfe")
+        cls.journal = cls._create_journal("wsfe", data={"l10n_ar_afip_pos_number": "1"})
 
     def _new_invoice(self):
         return self._create_invoice_ar(
