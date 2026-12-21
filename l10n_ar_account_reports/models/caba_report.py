@@ -414,7 +414,7 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
                     ("company_id", "=", payment.company_id.id),
                     ("partner_id", "=", payment.partner_id.id),
                     ("id", "!=", payment.id),
-                    ("state", "in", ["paid", "in_process"]),
+                    ("state", "in", ["paid", "reconciled"]),
                 ]
             )
             if related_payments:
