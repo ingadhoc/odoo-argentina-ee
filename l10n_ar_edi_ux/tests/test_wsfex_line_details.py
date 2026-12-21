@@ -11,7 +11,7 @@ class TestWsfexLineDetails(TestArEdiCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.partner = cls.res_partner_barcelona_food
-        cls.journal = cls._create_journal("wsfex")
+        cls.journal = cls._create_journal("wsfex", data={"l10n_ar_afip_pos_number": "2"})
 
     def _get_items(self, invoice):
         base_lines, _tax_lines = invoice._get_rounded_base_and_tax_lines()
