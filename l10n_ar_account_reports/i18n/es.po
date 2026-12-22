@@ -1669,6 +1669,20 @@ msgstr "El impuesto no está asociado"
 
 #. module: l10n_ar_account_reports
 #. odoo-python
+#: code:addons/l10n_ar_account_reports/models/helpers.py:0
+msgid ""
+"The withholding '%(withholding)s' of payment '%(payment)s' (id: "
+"%(payment_id)s) has a base in %(currency)s but not in %(company_currency)s, "
+"so the file cannot report it. Check the exchange rate of the payment and the"
+" %(company_currency)s base of the withholding."
+msgstr ""
+"La retención '%(withholding)s' del pago '%(payment)s' (id: %(payment_id)s) "
+"tiene base en %(currency)s pero no en %(company_currency)s, así que el "
+"archivo no la puede informar. Revise la cotización del pago y la base en "
+"%(company_currency)s de la retención."
+
+#. module: l10n_ar_account_reports
+#. odoo-python
 #: code:addons/l10n_ar_account_reports/models/sircar_report.py:0
 msgid ""
 "There is no jurisdiction set in the tax \"%(tax_name)s\" or it does not have"

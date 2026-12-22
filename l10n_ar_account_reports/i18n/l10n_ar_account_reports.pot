@@ -1577,6 +1577,16 @@ msgstr ""
 
 #. module: l10n_ar_account_reports
 #. odoo-python
+#: code:addons/l10n_ar_account_reports/models/helpers.py:0
+msgid ""
+"The withholding '%(withholding)s' of payment '%(payment)s' (id: "
+"%(payment_id)s) has a base in %(currency)s but not in %(company_currency)s, "
+"so the file cannot report it. Check the exchange rate of the payment and the"
+" %(company_currency)s base of the withholding."
+msgstr ""
+
+#. module: l10n_ar_account_reports
+#. odoo-python
 #: code:addons/l10n_ar_account_reports/models/sircar_report.py:0
 msgid ""
 "There is no jurisdiction set in the tax \"%(tax_name)s\" or it does not have"
