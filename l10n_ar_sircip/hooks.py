@@ -162,3 +162,10 @@ def _setup_demo_sircip_padron_data(env):
     for partner in env["res.partner"].search([("name", "=like", "SIRCIP Demo%")]):
         fp_line._sircip_get_padron_data(partner, today)
     _logger.info("l10n_ar_sircip: demo padron loaded for %s and %s.", previous.filename, padron.filename)
+
+
+def l10n_ar_sircip_uninstall_hook(env):
+    """Take the SIRCIP condition out of the SIRCAR perceptions line: its field goes away with this module."""
+    line = env.ref("l10n_ar_account_reports.l10n_ar_sircar_report_sircar_perceptions_line", raise_if_not_found=False)
+    for expression in line.expression_ids if line else []:
+        expression.formula = expression.formula.replace(', ("tax_line_id.l10n_ar_sircip_record_type", "=", False)', "")

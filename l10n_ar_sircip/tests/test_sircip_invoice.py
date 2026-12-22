@@ -4,7 +4,7 @@
 ##############################################################################
 from odoo import Command
 from odoo.exceptions import RedirectWarning
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from .common import TestSircipCommon
 
@@ -54,6 +54,27 @@ class TestSircipInvoice(TestSircipCommon):
                 for line in invoice.line_ids.filtered("tax_line_id.l10n_ar_sircip_record_type"):
                     self.assertAlmostEqual(abs(line.balance), 1000.0 * line.tax_line_id.amount / 100.0, places=2)
                 self.assert_sircip_invariants(invoice)
+
+    def test_perceptions_without_accounting_rights(self):
+        """The first document of the month of a customer stores its padron data and copies the taxes, also when the
+        user can only read them."""
+        user = new_test_user(
+            self.env,
+            login="sircip_internal_user",
+            groups="base.group_user",
+            company_id=self.company_ri.id,
+            company_ids=[Command.set(self.company_ri.ids)],
+        )
+        partner = self.partners["digit2"].with_user(user)
+        fiscal_position = self.fiscal_position.with_user(user)
+        self.assertFalse(
+            fiscal_position._l10n_ar_check_perceptions(self.partners["digit1"].with_user(user), self.today)
+        )
+        taxes = fiscal_position._l10n_ar_add_taxes(partner, self.company_ri, self.today, "perception")
+        self.assertEqual(
+            sorted(taxes.mapped("name")),
+            ["Percepción SIRCIP 0.30%", "Percepción SIRCIP por falta de alta en Chaco"],
+        )
 
     def test_same_month_and_delivery_changes(self):
         """The padron is read once a month, but each invoice computes its perceptions with its own delivery

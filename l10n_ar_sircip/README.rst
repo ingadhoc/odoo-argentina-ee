@@ -97,12 +97,12 @@ esa línea calcula la percepción propia de la provincia y SIRCIP agrega la suya
 Cada provincia no adherida con percepción va en **su propia posición fiscal** (provincia de entrega, detección
 automática y la responsabilidad AFIP del cliente), no en **Percepción - SIRCIP**: las líneas de una posición
 fiscal se aplican a toda factura que la use, cualquiera sea la entrega. **Percepción - SIRCIP** tiene secuencia
-9999 y no tiene provincias, así que cualquier posición fiscal de la provincia de entrega le gana.
+9999, así que cualquier posición fiscal de la provincia de entrega queda antes y le gana.
 
-**Percepción - SIRCIP** tiene que quedar **última**. Una posición fiscal para todo el país (sin provincias ni
-códigos postales) y con la misma responsabilidad AFIP empata con ella, y en un empate Odoo elige la de
-secuencia más baja: si queda después de **Percepción - SIRCIP**, nunca se aplica y sus percepciones
-provinciales se pierden. Cuando pasa, las dos posiciones fiscales lo avisan en el formulario; se arregla
+**Percepción - SIRCIP** tiene que quedar **última**. Odoo elige la primera posición fiscal, por secuencia, que
+le sirva al cliente, aunque haya otra más específica después. Una con la misma responsabilidad AFIP que quede
+después de **Percepción - SIRCIP**, tenga o no provincias, nunca se aplica y sus percepciones provinciales se
+pierden. Cuando pasa, las dos posiciones fiscales lo avisan en el formulario; se arregla
 bajándole la secuencia a la otra.
 
 Con **dígito 4** en la provincia de entrega también percibe la provincia, y Odoo no puede adivinar su
@@ -163,11 +163,6 @@ en las provincias adheridas y no adheridas), con los CUITs reemplazados por fict
 con un solo dígito distinto de 2 (*SIRCIP Demo Digit 1…5*), que usan los contactos de demostración. Los clientes
 reales de la base quedan fuera del padrón y les corresponde *no inscripto* (2 %) si la entrega es en una
 provincia adherida (ver Pendientes, 23).
-
-Desde *Ajustes > Contabilidad > Localización argentina*, con la compañía marcada como agente SIRCIP, el botón
-**Cargar padrón de prueba** lo carga para el mes anterior y el actual. Lo ven los administradores, salvo en bases
-productivas: un módulo que sabe que la base es productiva sobreescribe ``res.company._l10n_ar_can_load_test_data()``
-(de ``l10n_ar_tax``) y el botón no aparece.
 
 **Formato del padrón (CSV separado por comas):**
 
@@ -307,7 +302,7 @@ Se tachan (``[x]``) a medida que se resuelven. La numeración es la de la activi
 - ``[x]`` 18. Padrón comprimido en ZIP. RAR no: necesita una librería y el binario ``unrar`` en el servidor.
 - ``[ ]`` 19. Validar un período completo contra el portal SIRCIP.
 - ``[x]`` 20. CUITs del padrón demo ficticios y comentarios del módulo en inglés y mínimos.
-- ``[ ]`` 21. Forward-port a 19.
+- ``[x]`` 21. Forward-port a 19.
 - ``[ ]`` 23. Padrón de prueba con algunos clientes reales de la base (inscripto, sobretasa), para probar esos casos
   en la base de test de un cliente. Hoy: solo los CUITs ficticios de la demo.
 

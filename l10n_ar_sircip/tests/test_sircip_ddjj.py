@@ -6,6 +6,7 @@ import io
 import zipfile
 
 from odoo import Command, fields
+from odoo.addons.l10n_ar_sircip.hooks import l10n_ar_sircip_uninstall_hook
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import float_round
@@ -270,4 +271,15 @@ class TestSircipDdjj(TestSircipCommon):
                 [("move_id", "in", moves.ids), *self.sircar_return_type._get_l10n_ar_activity_domain()]
             ),
             provincial_lines,
+        )
+
+    def test_uninstall_restores_sircar_line(self):
+        """The SIRCAR line keeps no reference to the record type field, which is removed with the module."""
+        line = self.env.ref("l10n_ar_account_reports.l10n_ar_sircar_report_sircar_perceptions_line")
+        self.assertIn("l10n_ar_sircip_record_type", line.expression_ids.formula)
+        l10n_ar_sircip_uninstall_hook(self.env)
+        self.assertEqual(
+            line.expression_ids.formula,
+            '[("tax_line_id.l10n_ar_state_id.code", "not in", ["C", "B", "T"]), '
+            '("tax_line_id.l10n_ar_state_id.country_id.code", "=", "AR"), ("tax_line_id.type_tax_use", "=", "sale")]',
         )

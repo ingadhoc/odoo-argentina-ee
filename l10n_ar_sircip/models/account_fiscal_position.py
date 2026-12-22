@@ -41,12 +41,17 @@ class AccountFiscalPosition(models.Model):
                     )
             rec.l10n_ar_sircip_warning = "\n".join(messages)
 
-    def _l10n_ar_sircip_shadowed(self):
-        """Auto-applied perception positions that tie with the SIRCIP one and do not come before it.
+    def _l10n_ar_sircip_company_fp(self):
+        """SIRCIP fiscal position of the company, created by its setup. None before it."""
+        self.ensure_one()
+        return self.env.ref("l10n_ar_sircip.fiscal_position_sircip_%s" % self.company_id.id, raise_if_not_found=False)
 
-        Odoo picks the position by its ranking (responsibility, provinces, country, ...) and, on a tie, by the lowest
-        sequence. The SIRCIP position covers the whole country with the same responsibilities, so a tied position
-        that comes after it never applies and its provincial perceptions are lost, without any warning.
+    def _l10n_ar_sircip_shadowed(self):
+        """Auto-applied perception positions that do not come before the SIRCIP one.
+
+        Odoo picks the first position by sequence that matches the partner, even if a later one is more specific
+        (provinces, zip codes). The SIRCIP position matches the whole country, so a position with the same
+        responsibilities that comes after it never applies and its provincial perceptions are lost.
         """
         self.ensure_one()
         return self.search(
@@ -57,17 +62,14 @@ class AccountFiscalPosition(models.Model):
                 ("sequence", ">=", self.sequence),
                 ("l10n_ar_tax_ids.tax_type", "=", "perception"),
                 ("country_id", "=", self.country_id.id),
-                ("state_ids", "=", False),
-                ("country_group_id", "=", False),
-                ("vat_required", "=", self.vat_required),
                 ("l10n_ar_afip_responsibility_type_ids", "in", self.l10n_ar_afip_responsibility_type_ids.ids),
             ]
-        ).filtered(lambda x: not (x.zip_from and x.zip_to))
+        )
 
     def _l10n_ar_sircip_order_warnings(self):
         """Order warnings for the SIRCIP position and for the positions it shadows."""
         self.ensure_one()
-        sircip = self.env.ref("l10n_ar_sircip.fiscal_position_sircip_%s" % self.company_id.id, raise_if_not_found=False)
+        sircip = self._l10n_ar_sircip_company_fp()
         if not sircip or not sircip.auto_apply:
             return []
         if self == sircip:
@@ -77,15 +79,15 @@ class AccountFiscalPosition(models.Model):
             return [
                 self.env._(
                     "This fiscal position must be the last one (highest sequence) among the perception ones. "
-                    "%(positions)s tie with it and come after it, so Odoo picks this one and never applies them.",
+                    "%(positions)s come after it, so Odoo picks this one and never applies them.",
                     positions=", ".join(shadowed.mapped("display_name")),
                 )
             ]
         if self in sircip._l10n_ar_sircip_shadowed():
             return [
                 self.env._(
-                    "This fiscal position ties with %(sircip)s and comes after it, so Odoo picks that one and never "
-                    "applies this one: give it a lower sequence.",
+                    "This fiscal position comes after %(sircip)s, so Odoo picks that one and never applies this one: "
+                    "give it a lower sequence.",
                     sircip=sircip.display_name,
                 )
             ]
@@ -117,9 +119,7 @@ class AccountFiscalPosition(models.Model):
     def _l10n_ar_sircip_fp_line(self):
         """SIRCIP line of the company's SIRCIP fiscal position, the model for the line of every other one."""
         self.ensure_one()
-        fiscal_position = self.env.ref(
-            "l10n_ar_sircip.fiscal_position_sircip_%s" % self.company_id.id, raise_if_not_found=False
-        )
+        fiscal_position = self._l10n_ar_sircip_company_fp()
         if not fiscal_position:
             return self.env["account.fiscal.position.l10n_ar_tax"]
         return fiscal_position.l10n_ar_tax_ids.filtered(lambda x: x._l10n_ar_is_sircip())[:1]
@@ -189,7 +189,8 @@ class AccountFiscalPosition(models.Model):
             sircip_line = perceptions.filtered(lambda x: x._l10n_ar_is_sircip())[:1]
             if not sircip_line:
                 continue
-            data = sircip_line._sircip_get_padron_data(partner, date)
+            # sudo: salespeople cannot store the padron data of the partner
+            data = sircip_line.sudo()._sircip_get_padron_data(partner, date)
             if not data["in_padron"] or sircip_line._get_sircip_campo7_digit(data["campo7"], state) != 4:
                 continue
             province_lines = perceptions.filtered(lambda x: x.default_tax_id.l10n_ar_state_id == state)
@@ -273,6 +274,11 @@ class AccountFiscalPosition(models.Model):
         fixed = (delivery | partner).with_company(self.company_id).property_account_position_id[:1]
         if fixed and fixed != self:
             reasons.append(self.env._("the contact has the fiscal position %(fixed)s set", fixed=fixed.display_name))
+        sircip = self._l10n_ar_sircip_company_fp()
+        if sircip and sircip.auto_apply and self in sircip._l10n_ar_sircip_shadowed():
+            reasons.append(
+                self.env._("it comes after %(sircip)s: give it a lower sequence", sircip=sircip.display_name)
+            )
         if not reasons:
             reasons.append(self.env._("the document fiscal position was set manually or before this one existed"))
         return reasons
@@ -313,13 +319,12 @@ class AccountFiscalPosition(models.Model):
 
     def _l10n_ar_is_sircip_fp(self):
         self.ensure_one()
-        return self == self.env.ref(
-            "l10n_ar_sircip.fiscal_position_sircip_%s" % self.company_id.id, raise_if_not_found=False
-        )
+        return self == self._l10n_ar_sircip_company_fp()
 
     def _l10n_ar_get_fp_tax_taxes(self, fp_tax, partner, company, date, tax_type, payment=None):
         # EXTEND l10n_ar_tax
         """Compute the SIRCIP line per invoice: it depends on the delivery province and may add a surcharge."""
         if tax_type == "perception" and fp_tax._l10n_ar_is_sircip():
-            return fp_tax._sircip_get_taxes(partner, date)
+            # sudo: it may create the padron data of the partner and copy taxes, as the l10n_ar_tax webservices do
+            return fp_tax.sudo()._sircip_get_taxes(partner, date)
         return super()._l10n_ar_get_fp_tax_taxes(fp_tax, partner, company, date, tax_type, payment=payment)

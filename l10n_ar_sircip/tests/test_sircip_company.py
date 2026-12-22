@@ -143,8 +143,8 @@ class TestSircipCompany(TestSircipCommon):
             self.assertEqual(self._sircip_lines(self.company_ri), lines_before)
 
     def test_sircip_fiscal_position_goes_last(self):
-        """A perception position for the whole country ties with the SIRCIP one, so it has to come first: when it
-        comes after, both warn, and the one for a province never ties."""
+        """Odoo picks the first position by sequence: the ones that come after the SIRCIP one never apply, not even
+        for a province, and all of them warn."""
         perception = [Command.create({"default_tax_id": self.tax_perc_iibb.id, "tax_type": "perception"})]
         values = {
             "company_id": self.company_ri.id,
@@ -158,7 +158,7 @@ class TestSircipCompany(TestSircipCommon):
             dict(
                 values,
                 name="Percepción provincia",
-                sequence=99999,
+                sequence=11,
                 state_ids=[Command.set(self.tax_perc_iibb.l10n_ar_state_id.ids)],
             )
         )
@@ -171,5 +171,10 @@ class TestSircipCompany(TestSircipCommon):
             positions.invalidate_recordset(["l10n_ar_sircip_warning"])
             self.assertIn(country_wide.display_name, sircip.l10n_ar_sircip_warning)
             self.assertIn(sircip.display_name, country_wide.l10n_ar_sircip_warning)
-            self.assertNotIn(province.display_name, sircip.l10n_ar_sircip_warning)
-            self.assertFalse(province.l10n_ar_sircip_warning)
+            self.assertIn(province.display_name, sircip.l10n_ar_sircip_warning)
+            self.assertIn(sircip.display_name, province.l10n_ar_sircip_warning)
+        with self.subTest("Odoo picks the SIRCIP one for a delivery in the province"):
+            partner = self.partners["digit4"]
+            partner.state_id = self.tax_perc_iibb.l10n_ar_state_id
+            picked = self.env["account.fiscal.position"].with_company(self.company_ri)._get_fiscal_position(partner)
+            self.assertEqual(picked, sircip)

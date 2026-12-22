@@ -3,4 +3,4 @@
 # directory
 ##############################################################################
 from . import models
-from .hooks import l10n_ar_sircip_post_init_hook
+from .hooks import l10n_ar_sircip_post_init_hook, l10n_ar_sircip_uninstall_hook
