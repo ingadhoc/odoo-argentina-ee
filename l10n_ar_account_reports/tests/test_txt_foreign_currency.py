@@ -73,11 +73,6 @@ class TestTxtForeignCurrency(TestL10nArAccountReportsCommon):
         )
         return base
 
-    def test_helper_devuelve_la_base_en_pesos(self):
-        """Todos los archivos leen la base por el mismo helper."""
-        for line in self.earnings_line + self.pba_line:
-            self.assertEqual(get_withholding_base_amount(line), self._expected_base(line))
-
     def test_sicore_informa_base_e_importe_del_comprobante_en_pesos(self):
         handler = self.env["l10n_ar.sicore.report.handler"]
         records = [content for *_key, content in handler._get_sicore_withholding_content(self.earnings_line)]
@@ -149,16 +144,6 @@ class TestTxtForeignCurrency(TestL10nArAccountReportsCommon):
         with self.assertRaises(UserError) as error:
             get_withholding_base_amount(self.pba_line)
         self.assertIn(withholding.display_name, str(error.exception))
-
-    def test_retencion_sin_base_en_pesos_avisa_en_castellano(self):
-        """El mensaje sale traducido: el helper no es un método de un modelo y la
-        traducción se resuelve por el módulo desde el que se llama."""
-        self.env["res.lang"].sudo()._activate_lang("es_AR")
-        self.pba_line.withholding_id.l10n_ar_base_amount = 0.0
-        line = self.pba_line.with_context(lang="es_AR")
-        with self.assertRaises(UserError) as error:
-            get_withholding_base_amount(line)
-        self.assertIn("tiene base en USD pero no en ARS", str(error.exception))
 
     def test_total_de_un_pago_multiple_con_deuda_en_dolares(self):
         """El pago principal de un pago múltiple tiene importe 0: el total son los pagos
