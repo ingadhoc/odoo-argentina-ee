@@ -4,7 +4,9 @@ import re
 
 from odoo import _, fields, models
 from odoo.addons.l10n_ar_account_reports.models.helpers import (
+    get_payment_total_company_currency,
     get_standard_lines_domain,
+    get_withholding_base_amount,
     remove_accents_and_dieresis,
 )
 from odoo.exceptions import RedirectWarning, UserError
@@ -336,7 +338,8 @@ class L10n_ArSireReportHandler(models.AbstractModel):
             # Sin signo, como el resto de los importes de los dos archivos: en 20 un
             # impuesto de retención tiene amount negativo y los apuntes van en negativo,
             # así que todo lo que se informa se toma en valor absoluto.
-            content += "%14.2f" % abs(payment.payment_total)
+            # En pesos, como la retención: payment_total está en la moneda de la deuda.
+            content += "%14.2f" % abs(get_payment_total_company_currency(payment))
             # 13 Filler (filler 14, 99-112, obligatorio)
             content += " " * 14
             # 14 Certificado original nro (string 25, 113-137, no obligatorio)
@@ -452,7 +455,9 @@ class L10n_ArSireReportHandler(models.AbstractModel):
             # 12 Importe comprobante (decimal 14, 85-98, obligatorio)
             # La base de cálculo de la retención: ARCA valida que el campo 13 sea menor o
             # igual que este, y con el importe del pago la validación no cerraba.
-            content += "%014.2f" % abs(line.withholding_id.base_amount)
+            # En pesos, como el campo 13: desde 20.0 base_amount está en la moneda del pago,
+            # y con un pago en dólares la base quedaba por debajo de la retención.
+            content += "%014.2f" % abs(get_withholding_base_amount(line))
             # 13 Importe retención (decimal 14, 99-112, obligatorio)
             content += "%014.2f" % abs(line.balance)
             # 14 Certificado original nro (integer 25, 113-137, no obligatorio)
