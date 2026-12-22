@@ -8,6 +8,7 @@ from odoo.exceptions import UserError
 from .helpers import (
     get_standard_lines_domain,
     get_tax_rate,
+    get_withholding_base_amount,
     is_identified_with_cuit,
     remove_accents_and_dieresis,
     validate_document_numbers,
@@ -215,7 +216,7 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             # TODO: le tuve que agregar abs(), investigar si está bien que en facturas
             # de cliente line.tax_base_amount da negativo y por qué da positivo en nc
             # En 18 no hace falta agregarle abs()
-            content += "%015.2f" % (abs(line.tax_base_amount) if is_perception else line.withholding_id.base_amount)
+            content += "%015.2f" % (abs(line.tax_base_amount) if is_perception else get_withholding_base_amount(line))
             # 9, PORCENTAJE/ALICUOTA, longitud: 6,3
             tax = line._get_settlement_tax()
             content += "%06.3f" % get_tax_rate(tax)
@@ -253,7 +254,7 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             # TODO: le tuve que agregar abs(), investigar si está bien que en facturas
             # de cliente line.tax_base_amount da negativo y por qué da positivo en nc
             # En 18 no hace falta agregarle abs()
-            content += "%015.2f" % (abs(line.tax_base_amount) if is_perception else line.withholding_id.base_amount)
+            content += "%015.2f" % (abs(line.tax_base_amount) if is_perception else get_withholding_base_amount(line))
             # 9, PORCENTAJE/ALICUOTA, longitud: 6,3
             tax = line._get_settlement_tax()
             content += "%06.3f" % get_tax_rate(tax)

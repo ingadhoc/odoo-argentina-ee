@@ -5,7 +5,14 @@ from odoo import _, fields, models
 from odoo.exceptions import RedirectWarning, UserError
 from odoo.tools.float_utils import float_round
 
-from .helpers import format_amount, get_standard_lines_domain, get_tax_rate, remove_accents_and_dieresis
+from .helpers import (
+    format_amount,
+    get_payment_total_company_currency,
+    get_standard_lines_domain,
+    get_tax_rate,
+    get_withholding_base_amount,
+    remove_accents_and_dieresis,
+)
 
 
 class L10n_ArCabaReportHandler(models.AbstractModel):
@@ -396,12 +403,12 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
     def _complete_payment_content(self, line, alicuot, backward_comp_is_installed, payment, company_currency):
         # solo en comprobantes A, M segun especificacion
         total_amount = float_round(
-            payment.move_id.amount_total_in_currency_signed,
+            get_payment_total_company_currency(payment),
             precision_digits=2,
         )
         if backward_comp_is_installed and payment.is_backward_withholding_payment:
             # Buscamos los payments sin retención que vienen migrados de la versión anterior y le sumamos
-            # el amount total de los mismos (move_id.amount_total_in_currency_signed) al total_amount de la
+            # el total de los mismos (payment_total en pesos) al total_amount de la
             # retención. Esto lo hacemos porque en la migración de 16 a 18 se migran los pagos y las retenciones
             # por separado a diferencia de 16 que estaba todo en el mismo asiento.
             # Contemplamos que en el nombre puede haber sufijos automáticos tipo " (2)" (por ejemplo)
@@ -419,11 +426,14 @@ class L10n_ArCabaReportHandler(models.AbstractModel):
             )
             if related_payments:
                 total_amount += float_round(
-                    sum(related_payments.mapped("move_id.amount_total_in_currency_signed")),
+                    sum(get_payment_total_company_currency(p) for p in related_payments),
                     precision_digits=2,
                 )
         # es lo mismo que payment_group.matched_amount_untaxed
-        taxable_amount = float_round(line.withholding_id.base_amount, precision_digits=2)
+        taxable_amount = float_round(get_withholding_base_amount(line), precision_digits=2)
 
+        # AGIP takes no negative "otros conceptos" and checks base = total - VAT - otros conceptos, so a payment
+        # below its withholding base reports the base as the total
+        total_amount = max(total_amount, taxable_amount)
         # lo sacamos por diferencia
         return total_amount, company_currency.round(total_amount - taxable_amount), taxable_amount

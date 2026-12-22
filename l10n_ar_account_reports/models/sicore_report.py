@@ -4,7 +4,13 @@ import re
 from odoo import _, fields, models
 from odoo.exceptions import RedirectWarning, UserError
 
-from .helpers import get_standard_lines_domain, get_tax_rate, validate_document_numbers
+from .helpers import (
+    get_payment_total_company_currency,
+    get_standard_lines_domain,
+    get_tax_rate,
+    get_withholding_base_amount,
+    validate_document_numbers,
+)
 
 
 class L10n_ArSicoreReportHandler(models.AbstractModel):
@@ -226,7 +232,7 @@ class L10n_ArSicoreReportHandler(models.AbstractModel):
             content += f"{re.sub(r'[^0-9]', '', move.l10n_latam_document_number):0>16}"
 
             # Importe Comprobante (document amount)           [16]
-            content += f"{abs(payment.payment_total):016.2f}"
+            content += f"{abs(get_payment_total_company_currency(payment)):016.2f}"
 
             # Codigo de Impuesto (tax code)            [ 4]
             content += tax_code
@@ -237,7 +243,7 @@ class L10n_ArSicoreReportHandler(models.AbstractModel):
             content += "1"
 
             # Base de Calculo (base amount)               [14]
-            content += f"{abs(line.withholding_id.base_amount):014.2f}"
+            content += f"{abs(get_withholding_base_amount(line)):014.2f}"
 
             # Fecha Emision Retencion (payment date)          [10] (dd/mm/yyyy)
             content += fields.Date.from_string(issue_date).strftime("%d/%m/%Y")
