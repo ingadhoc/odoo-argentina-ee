@@ -6,6 +6,7 @@ import xlrd
 from odoo import Command, api, fields, models
 from odoo.exceptions import ValidationError
 from openpyxl import load_workbook
+from stdnum.util import get_cc_module
 
 
 class AccountBalanceImport(models.TransientModel):
@@ -242,6 +243,26 @@ class AccountBalanceImport(models.TransientModel):
                 errors.append(f"Fila {str(row_no + 1)}: Número de cheque inválido. ")
                 continue
 
+            issuer_vat = False
+            if self.check_type == "third_check" and dict_data.get("owner_vat"):
+                issuer_vat = dict_data["owner_vat"]
+                if isinstance(issuer_vat, numbers.Number):
+                    issuer_vat = str(int(issuer_vat))
+                issuer_vat = issuer_vat.strip()
+                country = self.company_id.country_id
+                # l10n_latam_check only cleans the VAT in an onchange, which does not run on create
+                stdnum_vat = country.code and get_cc_module(country.code, "vat")
+                if hasattr(stdnum_vat, "compact"):
+                    issuer_vat = stdnum_vat.compact(issuer_vat)
+                if (
+                    country
+                    and not self.env["res.partner"]._run_vat_checks(country, issuer_vat, validation="setnull")[0]
+                ):
+                    errors.append(
+                        self.env._("Row %(row)s: invalid issuer VAT (%(vat)s).", row=row_no + 1, vat=issuer_vat)
+                    )
+                    continue
+
             amount_company_currency = (
                 other_currency and abs(other_currency.round(dict_data["amount_company_currency"])) or False
             )
@@ -255,6 +276,7 @@ class AccountBalanceImport(models.TransientModel):
                             "amount": amount_company_currency if amount_company_currency else dict_data["amount"],
                             "bank_id": bank.id if self.check_type == "third_check" and bank else journal.bank_id.id,
                             "payment_date": payment_date,
+                            **({"issuer_vat": issuer_vat} if issuer_vat else {}),
                         }
                     )
                 ],

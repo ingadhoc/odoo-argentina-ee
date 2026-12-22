@@ -147,7 +147,7 @@ class TestAccountBalanceImportChecks(TransactionCase):
                     }
                 )
 
-    def _generate_check_balance_excel(self, check_type="issue_check"):
+    def _generate_check_balance_excel(self, check_type="issue_check", issuer_vats=("20-12345678-6", 20987654326)):
         """Generate Excel file with test check data"""
         if check_type == "issue_check":
             # Own checks
@@ -166,7 +166,7 @@ class TestAccountBalanceImportChecks(TransactionCase):
                 "Importe": [8000, 12000],
                 "Fecha de Pago": [datetime.date(2025, 2, 10), datetime.date(2025, 2, 20)],
                 "Nombre / CUIT / Referencia Interna": ["Test Partner 3", "Test Partner 4"],
-                "CUIT del Librador": ["20123456789", "20987654321"],
+                "CUIT del Librador": list(issuer_vats),
                 "Otra Moneda (Opcional)": ["", ""],
                 "Importe en Otra moneda (Opcional)": ["", ""],
                 "Banco": ["Test Bank", "Test Bank"],
@@ -269,6 +269,7 @@ class TestAccountBalanceImportChecks(TransactionCase):
         5. Checks have correct data
         """
 
+        self.company.country_id = self.env.ref("base.ar")
         # Generate test Excel file for third party checks
         excel_file = self._generate_check_balance_excel(check_type="third_check")
 
@@ -347,6 +348,29 @@ class TestAccountBalanceImportChecks(TransactionCase):
         self.assertEqual(check_3.amount, 8000.0, "Check amount should be 8000")
         self.assertEqual(check_3.payment_date, datetime.date(2025, 2, 10), "Check payment date should be 02/10/25")
         self.assertEqual(check_3.bank_id, self.bank, "Check bank should be Test Bank")
+        self.assertEqual(check_3.issuer_vat, "20123456786", "Issuer VAT should be imported without dashes")
+        check_4 = (generated_payments - payment_3).l10n_latam_new_check_ids
+        self.assertEqual(check_4.issuer_vat, "20987654326", "A numeric issuer VAT should be imported as text")
+
+    def test_check_balance_import_third_checks_invalid_issuer_vat(self):
+        """An invalid issuer VAT is reported with its row and nothing is imported."""
+        self.company.country_id = self.env.ref("base.ar")
+        wizard = self.env["account.balance_import_wizard"].create(
+            {
+                "company_id": self.company.id,
+                "mode": "check_balance",
+                "check_type": "third_check",
+                "journal_id": self.cash_journal.id,
+                "counterpart_account_id": self.counterpart_account.id,
+                "accounting_date": datetime.date(2025, 1, 1),
+                "file": self._generate_check_balance_excel(
+                    check_type="third_check", issuer_vats=("20-12345678-6", "20-98765432-1")
+                ),
+            }
+        )
+        with self.assertRaisesRegex(ValidationError, r"3.*20987654321"):
+            wizard.action_import()
+        self.assertFalse(self.env["account.payment"].search([("partner_id", "in", self.partners.ids)]))
 
     def test_parse_check_amount_formats(self):
         """The amount parser must tolerate es_AR/en_US separators and native numbers."""
