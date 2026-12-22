@@ -2,8 +2,7 @@
 # For copyright and license notices, see __manifest__.py file in module root
 # directory
 ##############################################################################
-from dateutil.relativedelta import relativedelta
-from odoo import api, fields, models
+from odoo import api, models
 
 SIRCIP_SALE_DOMAIN = [
     ("tax_line_id.type_tax_use", "=", "sale"),
@@ -25,31 +24,5 @@ class AccountReturnType(models.Model):
         return domain
 
     @api.model
-    def _generate_all_returns(self, country_code, main_company, tax_unit=None):
-        super()._generate_all_returns(country_code, main_company, tax_unit=tax_unit)
-        if country_code != "AR":
-            return
-        return_type = self.env.ref("l10n_ar_sircip.ar_sircip_iibb_return_type", raise_if_not_found=False)
-        if not return_type or not return_type._can_return_exist(main_company, tax_unit):
-            return
-        # Same approach as the other gross income returns: activity in the current or the previous fiscal year
-        today = fields.Date.context_today(self)
-        current_fy = main_company.compute_fiscalyear_dates(today)
-        previous_fy = main_company.compute_fiscalyear_dates(current_fy["date_from"] - relativedelta(days=1))
-        company_ids = self.env["account.return"].sudo()._get_company_ids(main_company, tax_unit, return_type.report_id)
-        has_activity = (
-            self.env["account.move.line"]
-            .sudo()
-            .search_count(
-                [
-                    *SIRCIP_SALE_DOMAIN,
-                    ("company_id", "in", company_ids.ids),
-                    ("date", ">=", previous_fy["date_from"]),
-                    ("date", "<=", current_fy["date_to"]),
-                    ("parent_state", "=", "posted"),
-                ],
-                limit=1,
-            )
-        )
-        if has_activity:
-            return_type._try_create_returns_for_fiscal_year(main_company, tax_unit, bypass_period_check=True)
+    def _get_l10n_ar_activity_return_xml_ids(self):
+        return [*super()._get_l10n_ar_activity_return_xml_ids(), "l10n_ar_sircip.ar_sircip_iibb_return_type"]

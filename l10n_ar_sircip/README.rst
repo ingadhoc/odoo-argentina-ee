@@ -225,10 +225,12 @@ Brutos, cuando la compañía tiene percepciones SIRCIP en el ejercicio actual o 
 
 Desde el reporte de la declaración:
 
-* **Sale Perceptions** es el total percibido del período, que deja el asiento al cerrar la declaración.
+* **Sale Perceptions** es el total percibido del período, que deja el asiento al cerrar la declaración. La deuda
+  va a la cuenta *Retención/Percepción IIBB a pagar*, como en SIRCAR; se cambia en el tipo de declaración.
 * **DDJJ Number of Records** y **DDJJ Total Amount** son los dos datos que el portal pide tipear a mano.
   Salen de las mismas filas del TXT, así que cuentan también los registros informativos (tipo 2) y no
   coinciden con el saldo del impuesto. Si el TXT no se puede armar, quedan vacíos: el botón dice por qué.
+  Un asiento manual con un impuesto SIRCIP no va en el TXT, pero sí suma en **Sale Perceptions** y en el asiento.
 * El botón **TXT SIRCIP** baja un ZIP con un único TXT, como lo pide el portal.
 
 Las percepciones SIRCIP, también las de sobretasa, que llevan la provincia real, no entran en la declaración

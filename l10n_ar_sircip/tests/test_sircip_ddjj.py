@@ -234,6 +234,62 @@ class TestSircipDdjj(TestSircipCommon):
         self.assertEqual(lines["DDJJ Number of Records"], len(rows))
         self.assertAlmostEqual(lines["DDJJ Total Amount"], sum(float(row[AMOUNT]) for row in rows), places=2)
 
+    def test_ddjj_without_manual_entries(self):
+        """A manual entry with a SIRCIP tax has no document to declare: it stays out of the TXT and does not stop it,
+        even without a partner."""
+        invoice = self._sircip_invoice(self.partners["digit1"], post=True)
+        tax = invoice.line_ids.tax_line_id.filtered("l10n_ar_sircip_record_type")
+        repartition = tax.invoice_repartition_line_ids.filtered(lambda line: line.repartition_type == "tax")
+        entry = self.env["account.move"].create(
+            {
+                "move_type": "entry",
+                "date": self.today,
+                "journal_id": self.company_data["default_journal_misc"].id,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "name": "Manual SIRCIP",
+                            "account_id": self.sircip_account.id,
+                            "tax_repartition_line_id": repartition.id,
+                            "credit": 30.0,
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "name": "Counterpart",
+                            "account_id": self.company_data["default_account_expense"].id,
+                            "debit": 30.0,
+                        }
+                    ),
+                ],
+            }
+        )
+        entry.action_post()
+        self.assertEqual(entry.line_ids.tax_line_id, tax)
+        rows = self._ddjj_rows()
+        self.assertEqual(rows, self._rows_of(invoice, rows))
+
+    def test_closing_entry_account(self):
+        """The closing entry leaves the SIRCIP debt in the account of the other gross income agent returns, not in
+        the payable one of the partner."""
+        invoice = self._sircip_invoice(self.partners["digit2"], post=True)
+        sircip_lines = invoice.line_ids.filtered("tax_line_id.l10n_ar_sircip_record_type")
+        tax_return = self.env["account.return"].create(
+            {
+                "name": "SIRCIP",
+                "type_id": self.return_type.id,
+                "company_id": self.company_ri.id,
+                "date_from": fields.Date.start_of(self.today, "month"),
+                "date_to": fields.Date.end_of(self.today, "month"),
+            }
+        )
+        (vals,) = tax_return._generate_tax_closing_entries_create_values(tax_return._get_closing_report_options())
+        move = self.env["account.move"].create(vals)
+        account = self.env.ref("account.%s_ri_retencion_iibb_a_pagar" % self.company_ri.id)
+        debt = move.line_ids.filtered(lambda line: line.partner_id == self.return_type.payment_partner_id)
+        self.assertEqual(debt.account_id, account)
+        self.assertAlmostEqual(debt.balance, sum(sircip_lines.mapped("balance")), places=2)
+
     def test_sircar_without_sircip(self):
         """SIRCIP perceptions, surcharge ones included, go in the SIRCIP return and not in the SIRCAR line, its TXT
         nor its closing entry; the provincial perceptions stay there."""

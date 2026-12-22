@@ -28,7 +28,8 @@
                     <record id="l10n_ar_sircip_report_ddjj_count_line_balance" model="account.report.expression">
                         <field name="label">balance</field>
                         <field name="engine">custom</field>
-                        <field name="formula">_report_custom_engine_sircip_ddjj_count</field>
+                        <field name="formula">_report_custom_engine_sircip_ddjj</field>
+                        <field name="subformula">count</field>
                         <field name="figure_type">integer</field>
                         <field name="auditable" eval="False"/>
                     </record>
@@ -40,7 +41,8 @@
                     <record id="l10n_ar_sircip_report_ddjj_total_line_balance" model="account.report.expression">
                         <field name="label">balance</field>
                         <field name="engine">custom</field>
-                        <field name="formula">_report_custom_engine_sircip_ddjj_total</field>
+                        <field name="formula">_report_custom_engine_sircip_ddjj</field>
+                        <field name="subformula">total</field>
                         <field name="auditable" eval="False"/>
                     </record>
                 </field>

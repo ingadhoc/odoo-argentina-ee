@@ -86,26 +86,17 @@ class L10n_ArSircipReportHandler(models.AbstractModel):
             "file_type": "zip",
         }
 
-    def _report_custom_engine_sircip_ddjj_count(
+    def _report_custom_engine_sircip_ddjj(
         self, expressions, options, date_scope, current_groupby, next_groupby, offset=0, limit=None, warnings=None
     ):
-        rows = self._sircip_report_rows(options)
-        return {"result": None if rows is None else len(rows)}
-
-    def _report_custom_engine_sircip_ddjj_total(
-        self, expressions, options, date_scope, current_groupby, next_groupby, offset=0, limit=None, warnings=None
-    ):
-        rows = self._sircip_report_rows(options)
-        return {"result": None if rows is None else sum(float(row[13]) for row in rows)}
-
-    def _sircip_report_rows(self, options):
-        """The TXT rows, for the record count and total amount the portal asks to type by hand. None if the TXT
-        can not be built: the button shows why."""
+        """Record count and total amount of the TXT, which the portal asks to type by hand. Each expression picks its
+        own with the subformula. None if the TXT can not be built: the button shows why."""
         company_ids = self.env["account.report"].get_report_company_ids(options)
         try:
-            return self._sircip_get_txt_rows({**options, "all_entries": False}, company_ids)
+            rows = self._sircip_get_txt_rows({**options, "all_entries": False}, company_ids)
         except UserError:
-            return None
+            return {"count": None, "total": None}
+        return {"count": len(rows), "total": sum(float(row[13]) for row in rows)}
 
     def _sircip_get_txt_lines(self, options, company_ids):
         return self.env["account.move.line"].search(
@@ -113,6 +104,8 @@ class L10n_ArSircipReportHandler(models.AbstractModel):
                 # Only sales: a SIRCIP perception suffered on a vendor bill is declared in SIFERE
                 ("tax_line_id.type_tax_use", "=", "sale"),
                 ("tax_line_id.l10n_ar_sircip_record_type", "!=", False),
+                # Manual entries have no document to declare
+                ("move_id.move_type", "in", self.env["account.move"].get_sale_types()),
                 *get_standard_lines_domain(company_ids, options),
             ]
         )

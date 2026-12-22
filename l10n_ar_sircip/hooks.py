@@ -96,6 +96,13 @@ def _create_sircip_data_for_company(env, company, sircip_state):
             }
         )
 
+    # Same closing account as the other gross income agent returns; without it, the debt goes to the partner payable
+    return_type = env.ref("l10n_ar_sircip.ar_sircip_iibb_return_type").with_company(company)
+    if not return_type.l10n_ar_account_id:
+        return_type.l10n_ar_account_id = env.ref(
+            "account.%s_ri_retencion_iibb_a_pagar" % company.id, raise_if_not_found=False
+        )
+
     # Templates share the account and the tag that identify SIRCIP perceptions in the accounting
     account = _get_or_create_account(env, company)
     tag = env.ref("l10n_ar_sircip.tag_perc_iibb_sircip_aplicada")
