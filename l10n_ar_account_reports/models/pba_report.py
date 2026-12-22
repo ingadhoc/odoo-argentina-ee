@@ -13,6 +13,7 @@ from .helpers import (
     get_line_tax_base,
     get_standard_lines_domain,
     get_tax_rate,
+    get_withholding_base_amount,
     validate_document_numbers,
 )
 
@@ -308,7 +309,7 @@ class L10n_ArPbaReportHandler(models.AbstractModel):
             # donde el importe debe ser negativo y la base debe ser menor o igual a cero.
             # Completar con ceros a la izquierda. En las notas de crédito el signo negativo
             # ocupará la primera posición a la izquierda. Formato: 99999999999.99
-            content += "%016.2f" % line.withholding_id.base_amount
+            content += "%016.2f" % get_withholding_base_amount(line)
 
             content += "\r\n"
 

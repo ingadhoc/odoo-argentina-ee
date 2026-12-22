@@ -2,6 +2,7 @@ import re
 import unicodedata
 
 from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
+from odoo.exceptions import UserError
 
 #########
 # helpers
@@ -56,6 +57,83 @@ def get_tax_rate(tax):
     The fiscal files report the rate without a sign, as in 19.
     """
     return abs(tax.amount)
+
+
+def get_withholding_base_amount(move_line):
+    """Base of the withholding of a payment journal item, in company currency (ARS).
+
+    Since 20.0 ``base_amount`` and ``amount`` of ``account.payment.withholding.line`` are in the
+    payment currency (``l10n_account_withholding_tax``), while the files report the withholding
+    in ARS, as it is computed and certified. ``_get_company_currency_amounts`` (``l10n_ar_tax``)
+    gives the ARS values the journal item and the certificate use: the stored ones of an AR
+    payment pro payment, or the line converted at the rate of the payment.
+
+    A withholding already in ARS reports its base as is, so a payment in pesos reports what it
+    always did. A journal item without a withholding line (a manual entry, the reversal of a
+    payment entry) reports a base of 0, as reading ``withholding_id.base_amount`` did.
+
+    A line in another currency with a base and no ARS value for it (left empty, as in incomplete
+    migrated data) would report a base of 0 without anyone noticing, so it raises instead.
+    """
+    withholding = move_line.withholding_id
+    if not withholding:
+        return 0.0
+    if withholding.comodel_currency_id == withholding.comodel_company_currency_id:
+        return withholding.base_amount
+    base_amount = withholding._get_company_currency_amounts()["base_amount"]
+    if withholding.comodel_company_currency_id.is_zero(base_amount) and not withholding.comodel_currency_id.is_zero(
+        withholding.base_amount
+    ):
+        payment = withholding.payment_id
+        raise UserError(
+            move_line.env._(
+                "The withholding '%(withholding)s' of payment '%(payment)s' (id: %(payment_id)s) has a base"
+                " in %(currency)s but not in %(company_currency)s, so the file cannot report it. Check the"
+                " exchange rate of the payment and the %(company_currency)s base of the withholding.",
+                withholding=withholding.display_name,
+                payment=payment.display_name,
+                payment_id=payment.id,
+                currency=withholding.comodel_currency_id.name,
+                company_currency=withholding.comodel_company_currency_id.name,
+            )
+        )
+    return base_amount
+
+
+def get_payment_total_company_currency(payment):
+    """``payment_total`` of a payment in company currency (ARS), at the rates the payment was valued with.
+
+    ``payment_total`` is in ``destination_currency_id`` (``account_payment_pro``): the company
+    currency (C) when the payment reconciles in it, else the counterpart currency (B), which can
+    be the payment currency (A) or another one, as when an ARS journal pays a USD bill.
+
+    In C it is reported as is. In B it is not converted back from ``payment_total``: that one is
+    already rounded to the cents of B, and going back to C multiplies that rounding by the rate
+    (some pesos with a strong B). As ``_compute_payment_total`` does when it reconciles in C, the
+    amount of the payment goes from A to C with ``accounting_rate`` (A per C), from
+    ``amount_exact`` to avoid its rounding too. An empty rate counts as 1, as
+    ``account_payment_pro`` does. The write-off is in B and goes to C at the rate of the day and not at
+    the one of the payment, because that is how ``_prepare_move_lines_per_type`` books it.
+
+    The main payment of a bundle (``l10n_ar_payment_bundle``, not a dependency) always has amount 0:
+    as in its ``_compute_payment_total``, the total adds the linked payments, negative when they go in
+    the opposite direction, and the withholdings, here in ARS.
+    """
+    is_bundle = "is_main_payment" in payment._fields and payment.is_main_payment
+    currency = payment.destination_currency_id
+    company_currency = payment.company_currency_id
+    if not currency or currency == company_currency:
+        return payment.payment_total
+    accounting_rate = payment.accounting_rate or 1.0
+    total = (payment.amount_exact or payment.amount) / accounting_rate
+    if payment.write_off_amount:
+        total += currency._convert(payment.write_off_amount, company_currency, payment.company_id, payment.date)
+    if is_bundle:
+        for linked in payment.link_payment_ids:
+            sign = 1 if linked.payment_type == payment.payment_type else -1
+            total += sign * get_payment_total_company_currency(linked)
+        total += sum(line._get_company_currency_amounts()["amount"] for line in payment.withholding_line_ids)
+    return company_currency.round(total)
 
 
 def get_line_tax_base(move_line):
