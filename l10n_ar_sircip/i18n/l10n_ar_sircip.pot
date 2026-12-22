@@ -79,9 +79,9 @@ msgstr ""
 #. module: l10n_ar_sircip
 #: model_terms:ir.ui.view,arch_db:l10n_ar_sircip.res_config_settings_view_form_sircip
 msgid ""
-"Creates the SIRCIP taxes, account, fiscal position and settlement journal, "
-"and adds the SIRCIP line to the fiscal positions with perceptions, also to "
-"the ones created later."
+"Creates the SIRCIP taxes, account and fiscal position, and adds the SIRCIP "
+"line to the fiscal positions with perceptions, also to the ones created "
+"later."
 msgstr ""
 
 #. module: l10n_ar_sircip
@@ -95,11 +95,6 @@ msgstr ""
 #. module: l10n_ar_sircip
 #: model:ir.model,name:l10n_ar_sircip.model_account_fiscal_position
 msgid "Fiscal Position"
-msgstr ""
-
-#. module: l10n_ar_sircip
-#: model:ir.model.fields,field_description:l10n_ar_sircip.field_account_journal__settlement_tax
-msgid "Impuesto de liquidación"
 msgstr ""
 
 #. module: l10n_ar_sircip
@@ -265,18 +260,6 @@ msgid "SIRCIP tax template not found for company %(company)s."
 msgstr ""
 
 #. module: l10n_ar_sircip
-#: model:ir.model.fields,help:l10n_ar_sircip.field_account_journal__settlement_tax
-msgid ""
-"Si elije un impuesto se puede agregar alguna funcionalidad, como por ej. "
-"descargar archivos txt"
-msgstr ""
-
-#. module: l10n_ar_sircip
-#: model:ir.model.fields.selection,name:l10n_ar_sircip.selection__account_journal__settlement_tax__iibb_aplicado_sircip
-msgid "TXT DDJJ SIRCIP (módulo SIRCIP)"
-msgstr ""
-
-#. module: l10n_ar_sircip
 #: model:ir.model,name:l10n_ar_sircip.model_account_tax
 msgid "Tax"
 msgstr ""
@@ -317,8 +300,8 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_ar_sircip.field_res_config_settings__l10n_ar_sircip_agent
 msgid ""
 "The company is a SIRCIP perception agent. Saving the settings with this "
-"option creates the SIRCIP taxes, account, fiscal position and settlement "
-"journal, and adds the SIRCIP line to the fiscal positions with perceptions."
+"option creates the SIRCIP taxes, account and fiscal position, and adds the "
+"SIRCIP line to the fiscal positions with perceptions."
 msgstr ""
 
 #. module: l10n_ar_sircip
@@ -370,6 +353,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar_sircip/models/account_fiscal_position.py:0
 msgid "Find/Create fiscal position"
+msgstr ""
+
+#. module: l10n_ar_sircip
+#. odoo-python
+#: code:addons/l10n_ar_sircip/models/account_fiscal_position.py:0
+msgid "it comes after %(sircip)s: give it a lower sequence"
 msgstr ""
 
 #. module: l10n_ar_sircip
@@ -464,14 +453,14 @@ msgstr ""
 #: code:addons/l10n_ar_sircip/models/account_fiscal_position.py:0
 msgid ""
 "This fiscal position must be the last one (highest sequence) among the "
-"perception ones. %(positions)s tie with it and come after it, so Odoo picks "
-"this one and never applies them."
+"perception ones. %(positions)s come after it, so Odoo picks this one and "
+"never applies them."
 msgstr ""
 
 #. module: l10n_ar_sircip
 #. odoo-python
 #: code:addons/l10n_ar_sircip/models/account_fiscal_position.py:0
 msgid ""
-"This fiscal position ties with %(sircip)s and comes after it, so Odoo picks "
-"that one and never applies this one: give it a lower sequence."
+"This fiscal position comes after %(sircip)s, so Odoo picks that one and "
+"never applies this one: give it a lower sequence."
 msgstr ""
