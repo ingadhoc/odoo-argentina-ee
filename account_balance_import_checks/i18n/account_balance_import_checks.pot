@@ -194,6 +194,12 @@ msgid "Propios"
 msgstr ""
 
 #. module: account_balance_import_checks
+#. odoo-python
+#: code:addons/account_balance_import_checks/wizard/account_balance_import.py:0
+msgid "Row %(row)s: invalid issuer VAT (%(vat)s)."
+msgstr ""
+
+#. module: account_balance_import_checks
 #: model:ir.model.fields,field_description:account_balance_import_checks.field_account_balance_import_wizard__check_type
 msgid "Tipo de Cheques"
 msgstr ""
