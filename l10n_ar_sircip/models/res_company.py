@@ -43,7 +43,6 @@ class ResCompany(models.Model):
         month_start = date + relativedelta(day=1)
         existing = Padron.search(
             [
-                ("company_id", "=", self.id),
                 ("state_id", "=", sircip_state.id),
                 ("l10n_ar_padron_from_date", "=", month_start),
             ],
@@ -56,7 +55,6 @@ class ResCompany(models.Model):
             content = re.sub(rb"^\d{6},", period + b",", demo_file.read(), flags=re.M)
         return Padron.create(
             {
-                "company_id": self.id,
                 "state_id": sircip_state.id,
                 "l10n_ar_padron_from_date": month_start,
                 "l10n_ar_padron_to_date": month_start + relativedelta(months=1, days=-1),

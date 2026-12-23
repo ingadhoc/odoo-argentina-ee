@@ -32,9 +32,13 @@ class TestSircipPadron(common.TransactionCase):
         cls.sircip_state = cls.env.ref("l10n_ar_sircip.state_ar_sircip")
         cls.month_start = fields.Date.today().replace(day=1)
         cls.month_end = fields.Date.end_of(cls.month_start, "month")
-        cls.padron = cls.env["res.company.jurisdiction.padron"].create(
+        padron_model = cls.env["res.company.jurisdiction.padron"]
+        # The demo padron covers the same month
+        padron_model.search(
+            [("state_id", "=", cls.sircip_state.id), ("l10n_ar_padron_from_date", "=", cls.month_start)]
+        ).unlink()
+        cls.padron = padron_model.create(
             {
-                "company_id": cls.env.company.id,
                 "state_id": cls.sircip_state.id,
                 "l10n_ar_padron_from_date": cls.month_start,
                 "l10n_ar_padron_to_date": cls.month_end,
@@ -55,9 +59,13 @@ class TestSircipPadron(common.TransactionCase):
         return base64.b64encode(content).decode()
 
     def _new_padron(self, file_padron):
-        return self.env["res.company.jurisdiction.padron"].create(
+        padron_model = self.env["res.company.jurisdiction.padron"]
+        # Only one padron per month is allowed
+        padron_model.search(
+            [("state_id", "=", self.sircip_state.id), ("l10n_ar_padron_from_date", "=", self.month_start)]
+        ).unlink()
+        return padron_model.create(
             {
-                "company_id": self.env.company.id,
                 "state_id": self.sircip_state.id,
                 "l10n_ar_padron_from_date": self.month_start,
                 "l10n_ar_padron_to_date": self.month_end,
@@ -89,7 +97,6 @@ class TestSircipPadron(common.TransactionCase):
         with self.assertRaises(ValidationError):
             self.env["res.company.jurisdiction.padron"].create(
                 {
-                    "company_id": self.env.company.id,
                     "state_id": state_cordoba.id,
                     "l10n_ar_padron_from_date": self.month_start,
                     "l10n_ar_padron_to_date": self.month_end,
