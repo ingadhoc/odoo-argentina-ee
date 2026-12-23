@@ -33,24 +33,18 @@ class ResCompany(models.Model):
         return False
 
     def _l10n_ar_get_cert_ancestor(self):
-        """Return the nearest ancestor that shares the same CUIT and has an ARCA
+        """Return the nearest ancestor of the same legal entity that has an ARCA
         certificate configured. Walks the full parent chain so that multi-level
         branch hierarchies are supported (e.g. grandchild → child → parent with
-        cert).  Returns an empty recordset when no such ancestor exists.
-
-        Uses _l10n_ar_get_compact_cuit (normalized via stdnum.ar.cuit.compact) for
-        comparison so that different VAT formats (with/without dashes) are handled
-        correctly."""
+        cert).  Returns an empty recordset when no such ancestor exists."""
         self.ensure_one()
-        my_vat = self._l10n_ar_get_compact_cuit()
-        if not my_vat:
-            return self.env["res.company"]
-        ancestor = self.parent_id.sudo()
-        while ancestor:
-            if ancestor._l10n_ar_get_compact_cuit() == my_vat and ancestor.l10n_ar_afip_ws_crt_id:
-                return ancestor
-            ancestor = ancestor.parent_id
-        return self.env["res.company"]
+        company = self.sudo()
+        ancestors = (company.parent_ids - company).filtered(
+            lambda ancestor: ancestor.legal_entity_root_id == company.legal_entity_root_id
+            and ancestor.l10n_ar_afip_ws_crt_id
+        )
+        # parent_ids goes from the root down
+        return ancestors[-1:]
 
     def _l10n_ar_get_connection(self, afip_ws):
         # EXTEND l10n_ar_edi
