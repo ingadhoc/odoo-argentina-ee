@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import requests
 from odoo import fields
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -94,6 +94,44 @@ class TestArbaWsBranches(TransactionCase):
         with patch.object(type(self.env["res.company"]), "_l10n_ar_get_connection", _fake_connection):
             self.branch._l10n_ar_get_arba_ws_connection()
         self.assertEqual(companies, [(self.root, "A122R", True)])
+
+    def test_ddjj_loaded_by_hand_belongs_to_the_fiscal_entity(self):
+        dj_model = self.env["l10n_ar.dj.arba"]
+        today = fields.Date.today()
+        ddjj = dj_model.with_company(self.branch).create({"date": today})
+        self.assertEqual(ddjj.company_id, self.root, "Default company")
+        ddjj.company_id = self.other_cuit
+        self.assertEqual(ddjj.company_id, self.other_cuit)
+        ddjj.company_id = self.branch
+        self.assertEqual(ddjj.company_id, self.root)
+        ddjj.unlink()
+        self.assertEqual(dj_model.create({"date": today, "company_id": self.branch.id}).company_id, self.root)
+
+    def test_user_of_a_branch_without_access_to_the_parent_company(self):
+        user = new_test_user(
+            self.env,
+            "arba_branch_user",
+            groups="account.group_account_invoice",
+            company_id=self.branch.id,
+            company_ids=self.branch.ids,
+        )
+        ddjj = self.env["l10n_ar.dj.arba"].create({"date": fields.Date.today(), "company_id": self.root.id})
+        sent = []
+
+        def _fake_response(dj, method, url, env_type, msg, data=None):
+            sent.append((env_type, url, data))
+            return {"id": 77, "estado": "Abierto"}, False
+
+        ddjj_user = ddjj.with_user(user)
+        with patch.object(type(ddjj), "_process_arba_response", _fake_response):
+            for action in ("action_find_existing", "action_update_status", "action_draft", "action_open"):
+                self.env.flush_all()
+                self.env.invalidate_all()
+                getattr(ddjj_user, action)()
+        self.assertEqual(ddjj.state, "open")
+        self.assertEqual({env_type for env_type, _url, _data in sent}, {"testing"})
+        self.assertIn("cuitAgente=30697130841", sent[0][1])
+        self.assertEqual(sent[-1][2]["cuitAgente"], 30697130841)
 
     def test_branches_report_on_the_ddjj_of_their_fiscal_entity(self):
         self.root.l10n_ar_arba_env = "demo"

@@ -1,7 +1,7 @@
 from odoo import Command
 from odoo.addons.l10n_ar_withholding.tests.test_withholding_ar_ri import TestArWithholdingArRi
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 # A period far from anything the database may already carry
 TEST_PERIOD_DATE = "2015-06-10"
@@ -80,6 +80,29 @@ class TestResetToDraft(TestArWithholdingArRi):
         with self.assertRaisesRegex(UserError, "has withholding lines"):
             ddjj.unlink()
         self.assertTrue(ddjj.exists())
+
+    def test_withholdings_of_other_branches_block_too(self):
+        """The DDJJ is shared by the branches: the withholdings the user does not see count as well."""
+        branch = self.env["res.company"].create({"name": "ARBA Branch", "parent_id": self.arba_company.id})
+        user = new_test_user(
+            self.env,
+            "arba_reset_user",
+            groups="account.group_account_invoice",
+            company_id=branch.id,
+            company_ids=branch.ids,
+        )
+        ddjj = self._create_ddjj("open", "900000006")
+        self._create_withholding_line(ddjj)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        ddjj_user = ddjj.with_user(user)
+        self.assertFalse(ddjj_user.l10n_ar_withholding_ids)
+
+        with self.assertRaisesRegex(UserError, "has withholding lines"):
+            ddjj_user.action_draft()
+        ddjj.state = "draft"
+        with self.assertRaisesRegex(UserError, "has withholding lines"):
+            ddjj_user.unlink()
 
     def test_reset_blocked_by_other_draft_of_the_period(self):
         ddjj = self._create_ddjj("open", "900000004")

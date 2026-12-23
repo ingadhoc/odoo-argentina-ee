@@ -27,7 +27,7 @@ class L10nArDjArba(models.Model):
     company_id = fields.Many2one(
         comodel_name="res.company",
         required=True,
-        default=lambda self: self.env.company,
+        default=lambda self: self.env.company._l10n_ar_arba_ws_company().id,
     )
     is_refund = fields.Boolean(
         string="It is annulment",
@@ -80,9 +80,18 @@ class L10nArDjArba(models.Model):
                     self.env._(
                         "Error when creating DDJJ ARBA, there is already one for the same period (%s) and company (%s)",
                         ddjj.display_name,
-                        ddjj.company_id.name,
+                        ddjj.company_id.sudo().name,
                     )
                 )
+
+    # CRUD
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super().create([self._set_ws_company(vals) for vals in vals_list])
+
+    def write(self, vals):
+        return super().write(self._set_ws_company(vals))
 
     # Computes
 
@@ -100,6 +109,24 @@ class L10nArDjArba(models.Model):
         (self - to_compute).display_name = "/"
 
     # Helpers
+
+    @api.model
+    def _set_ws_company(self, vals):
+        """The DDJJ belongs to the company whose A122R credentials are used, also when it is loaded by hand."""
+        if vals.get("company_id"):
+            company = self.env["res.company"].browse(vals["company_id"])
+            vals = {**vals, "company_id": company._l10n_ar_arba_ws_company().id}
+        return vals
+
+    def _get_agent_cuit(self):
+        """In sudo: a user of a branch may not have access to the company of the DDJJ."""
+        self.ensure_one()
+        return int(self.company_id.sudo().partner_id.ensure_vat())
+
+    def _get_all_withholdings(self):
+        """Also the ones of other branches, which the user may not see. A search, as the one2many may be cached
+        with only the visible ones."""
+        return self.env["l10n_ar.payment.withholding"].sudo().search([("l10n_ar_dj_arba_id", "in", self.ids)])
 
     @api.model
     def _create_withholding(self, wh_line):
@@ -149,7 +176,7 @@ class L10nArDjArba(models.Model):
             return
 
         self = ddjj
-        env_type = self.company_id._get_arba_ws_environment_type()
+        env_type = self.company_id.sudo()._get_arba_ws_environment_type()
 
         if env_type == "demo":
             # Simular que nos conectamos y hacemos un comprobante dummy local
@@ -168,7 +195,7 @@ class L10nArDjArba(models.Model):
             "idDj": self.name,
             "cuitContribuyente": int(wh_line.payment_id.partner_id.ensure_vat()),
             "razonSocialContribuyente": wh_line.payment_id.partner_id.name,
-            "cuitAgente": int(self.company_id.partner_id.ensure_vat()),
+            "cuitAgente": self._get_agent_cuit(),
             "sucursal": 1,  # TODO revisar que valor string <= 5, debiendo ser numéricos
             "alicuota": wh_line.tax_id.amount,
             "baseImponible": wh_line.base_amount,
@@ -209,7 +236,7 @@ class L10nArDjArba(models.Model):
             "GET",
             f"/comprobantes?idDj={self.name}&cuitAgente={request_data['cuitAgente']}"
             f"&cuitContribuyente={request_data['cuitContribuyente']}&estado=TODOS",
-            self.company_id._get_arba_ws_environment_type(),
+            self.company_id.sudo()._get_arba_ws_environment_type(),
             self.env._("Get Withholding Information"),
         )
         if error:
@@ -381,8 +408,7 @@ class L10nArDjArba(models.Model):
         if non_draft_records:
             raise UserError(self.env._("You can only delete DDJJ ARBA records in draft state."))
 
-        records_with_withholdings = self.filtered("l10n_ar_withholding_ids")
-        if records_with_withholdings:
+        if self._get_all_withholdings():
             raise UserError(self.env._("You cannot delete a DDJJ ARBA that has withholding lines."))
 
     # Buttons
@@ -393,13 +419,13 @@ class L10nArDjArba(models.Model):
         The ARBA data is cleared: with the ID kept, action_open would only update the status and
         _ensure_dj would reuse this draft for the next payment of the period.
         """
-        records_with_withholdings = self.filtered("l10n_ar_withholding_ids")
-        if records_with_withholdings:
+        withholdings = self._get_all_withholdings()
+        if withholdings:
             raise UserError(
                 self.env._(
                     "You cannot reset to draft a DDJJ ARBA that has withholding lines. "
                     "Delete the withholding lines linked to these payments first: %s",
-                    ", ".join(records_with_withholdings.l10n_ar_withholding_ids.payment_id.mapped("display_name")),
+                    ", ".join(withholdings.payment_id.mapped("display_name")),
                 )
             )
         to_reset = self.filtered(lambda record: record.state != "draft")
@@ -424,7 +450,7 @@ class L10nArDjArba(models.Model):
                         "You cannot reset to draft the DDJJ ARBA %(ddjj)s: there would be two DDJJ in draft for "
                         "the same period and company (%(company)s). Delete the other draft one first.",
                         ddjj=ddjj.display_name,
-                        company=ddjj.company_id.name,
+                        company=ddjj.company_id.sudo().name,
                     )
                 )
         for ddjj in to_reset:
@@ -485,7 +511,7 @@ class L10nArDjArba(models.Model):
         }
         """
         self.ensure_one()
-        env_type = self.company_id._get_arba_ws_environment_type()
+        env_type = self.company_id.sudo()._get_arba_ws_environment_type()
         ok_msg = self.env._("The declaration was successfully opened")
 
         if env_type == "demo":
@@ -504,7 +530,7 @@ class L10nArDjArba(models.Model):
 
         # Call webservice to open declaration
         request_params = {
-            "cuitAgente": int(self.company_id.partner_id.ensure_vat()),
+            "cuitAgente": self._get_agent_cuit(),
             "quincena": self._get_fortnight(self.date),
             "actividadId": 6,
             "anio": self.date.year,
@@ -534,12 +560,12 @@ class L10nArDjArba(models.Model):
         """Si ya la declaracion esta iniciada y aun no esta en Odoo podemos ver de permitir crerla trayendo los datos
         basicos asi podemos usarla. esto es util sobre todo en tests"""
         self.ensure_one()
-        url = f"/declaracionJurada?cuitAgente={int(self.company_id.partner_id.ensure_vat())}"
+        url = f"/declaracionJurada?cuitAgente={self._get_agent_cuit()}"
         if self.name:
             return
 
         ok_msg = self.env._("An existing DDJJ was successfully linked")
-        env_type = self.company_id._get_arba_ws_environment_type()
+        env_type = self.company_id.sudo()._get_arba_ws_environment_type()
         if env_type == "demo":
             # Simular que nos conectamos y hacemos la declaracion pero modo dummy local
             self.write(
@@ -611,7 +637,7 @@ class L10nArDjArba(models.Model):
         ]
         """
         self.ensure_one()
-        env_type = self.company_id._get_arba_ws_environment_type()
+        env_type = self.company_id.sudo()._get_arba_ws_environment_type()
         ok_msg = self.env._("The DDJJ's status has been updated")
         if env_type == "demo":
             # Simular que nos conectamos y hacemos la declaracion pero modo dummy local
@@ -624,7 +650,7 @@ class L10nArDjArba(models.Model):
 
         response, error = self._process_arba_response(
             "GET",
-            f"/declaracionJurada?cuitAgente={int(self.company_id.partner_id.ensure_vat())}&idDj={int(self.name)}",
+            f"/declaracionJurada?cuitAgente={self._get_agent_cuit()}&idDj={int(self.name)}",
             env_type,
             self.env._("Update Declaration"),
         )
