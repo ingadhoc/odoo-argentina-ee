@@ -13,11 +13,10 @@ class TestInflationAdjustmentLegalEntity(AccountTestInvoicingCommon):
 
     Scenario, all under the same root: a parent company with a Tax ID, two branches
     declaring the same one (the same legal entity, and sisters of each other) and a third
-    one with a Tax ID of its own, which is a different legal entity.
+    one without a Tax ID, which is a different legal entity.
     """
 
     PARENT_VAT = "30111111118"
-    OTHER_VAT = "30999999995"
 
     @classmethod
     def setUpClass(cls):
@@ -26,9 +25,7 @@ class TestInflationAdjustmentLegalEntity(AccountTestInvoicingCommon):
         cls.parent = Company.create({"name": "Casa Matriz", "vat": cls.PARENT_VAT})
         cls.branch = Company.create({"name": "Sucursal mismo CUIT", "parent_id": cls.parent.id, "vat": cls.PARENT_VAT})
         cls.sister = Company.create({"name": "Sucursal hermana", "parent_id": cls.parent.id, "vat": cls.PARENT_VAT})
-        cls.other_entity = Company.create(
-            {"name": "Sucursal otro CUIT", "parent_id": cls.parent.id, "vat": cls.OTHER_VAT}
-        )
+        cls.other_entity = Company.create({"name": "Auxiliar sin CUIT", "parent_id": cls.parent.id, "vat": False})
         cls.expense_account = cls._create_parent_account("Gastos", "INF001", "expense")
         cls.cash_account = cls._create_parent_account("Caja", "INF002", "asset_current")
         cls.recpam_account = cls._create_parent_account("RECPAM", "INF003", "expense")
