@@ -23,9 +23,11 @@ class TestAfipConnection(TransactionCase):
         parent_company          CUIT 20313932975  HAS certificate   (grandparent)
           ├─ child_company      CUIT 20313932975  no certificate    (child / invoicing company)
           │    └─ grandchild_company   no CUIT    no certificate    (grandchild)
-          ├─ branch_diff_cuit   CUIT 30711017077  no certificate    (sibling, different CUIT)
           ├─ branch_no_cuit     no CUIT           no certificate    (sibling, no CUIT)
-          └─ branch_with_cert   CUIT 30500010084  HAS certificate   (sibling, different CUIT, own cert)
+          └─ branch_with_cert   CUIT 20313932975  HAS certificate   (sibling, own cert)
+
+        parent_no_cert          CUIT 30711017077  no certificate
+          └─ branch_no_cert     CUIT 30711017077  no certificate
     """
 
     @classmethod
@@ -93,48 +95,51 @@ class TestAfipConnection(TransactionCase):
         cls.grandchild_company = cls.env["res.company"].create(
             {
                 "name": "Test Grandchild Branch (no CUIT)",
+                "vat": False,
                 "parent_id": cls.child_company.id,
                 "currency_id": ar_currency.id,
                 "country_id": ar_country.id,
             }
         )
-        # partner intentionally left without CUIT
         cls.grandchild_company.write({"l10n_ar_afip_ws_environment": "testing"})
 
         # ---------- sibling without CUIT: no certificate ----------
         cls.branch_no_cuit = cls.env["res.company"].create(
             {
                 "name": "Test Branch 3 (No CUIT no Cert)",
+                "vat": False,
                 "parent_id": cls.parent_company.id,
                 "currency_id": ar_currency.id,
                 "country_id": ar_country.id,
             }
         )
-        # partner intentionally left without CUIT
         cls.branch_no_cuit.write({"l10n_ar_afip_ws_environment": "testing"})
 
-        # ---------- sibling with a different CUIT: no certificate ----------
-        cls.branch_diff_cuit = cls.env["res.company"].create(
-            {
-                "name": "TestBranch 2 (Diff CUIT no Cert)",
-                "parent_id": cls.parent_company.id,
-                "currency_id": ar_currency.id,
-                "country_id": ar_country.id,
-            }
+        # ---------- another tree: neither the parent nor the branch have a certificate ----------
+        cls.parent_no_cert = cls.env["res.company"].create(
+            {"name": "Test Parent no Cert", "currency_id": ar_currency.id, "country_id": ar_country.id}
         )
-        cls.branch_diff_cuit.partner_id.write(
+        cls.parent_no_cert.partner_id.write(
             {
                 "vat": "30711017077",
                 "l10n_ar_afip_responsibility_type_id": afip_ri.id,
                 "country_id": ar_country.id,
             }
         )
-        cls.branch_diff_cuit.write({"l10n_ar_afip_ws_environment": "testing"})
+        cls.branch_no_cert = cls.env["res.company"].create(
+            {
+                "name": "Test Branch 2 (No Cert in the tree)",
+                "parent_id": cls.parent_no_cert.id,
+                "currency_id": ar_currency.id,
+                "country_id": ar_country.id,
+            }
+        )
+        cls.branch_no_cert.write({"l10n_ar_afip_ws_environment": "testing"})
 
-        # ---------- sibling with a different CUIT: HAS its own certificate ----------
+        # ---------- sibling with the same CUIT: HAS its own certificate ----------
         cls.branch_with_cert = cls.env["res.company"].create(
             {
-                "name": "Test Branch 4 (Diff CUIT Own Cert)",
+                "name": "Test Branch 4 (Own Cert)",
                 "parent_id": cls.parent_company.id,
                 "currency_id": ar_currency.id,
                 "country_id": ar_country.id,
@@ -142,7 +147,7 @@ class TestAfipConnection(TransactionCase):
         )
         cls.branch_with_cert.partner_id.write(
             {
-                "vat": "30500010084",
+                "vat": "20313932975",
                 "l10n_ar_afip_responsibility_type_id": afip_ri.id,
                 "country_id": ar_country.id,
             }
@@ -249,27 +254,26 @@ class TestAfipConnection(TransactionCase):
         )
         self.assertEqual(connection.token, "mock-afip-token")
 
-    def test_10_branch_diff_cuit_wo_cert_raise_when_generates_own_token(self):
-        """Branch with a different CUIT and no certificate must raise a UserError.
+    def test_10_branch_without_any_cert_in_the_entity_raises(self):
+        """Branch whose legal entity has no certificate at all must raise a UserError.
 
-        branch_diff_cuit has a CUIT that differs from every ancestor's CUIT, so
         _l10n_ar_get_cert_ancestor() returns empty.  The override must raise
         early with a descriptive message before any token generation is attempted.
 
         Hierarchy:
-          parent_company     (CUIT 20313932975, cert)
-            └─ branch_diff_cuit  (CUIT 30711017077, no cert)   ← this company
+          parent_no_cert     (CUIT 30711017077, no cert)
+            └─ branch_no_cert  (CUIT 30711017077, no cert)   ← this company
         """
         with self._mock_token_generation() as companies_used:
             with self.assertRaises(UserError) as ctx:
-                self._get_connection(self.branch_diff_cuit)
+                self._get_connection(self.branch_no_cert)
 
         error_message = str(ctx.exception)
-        self.assertIn(self.branch_diff_cuit.name, error_message)
+        self.assertIn(self.branch_no_cert.name, error_message)
         self.assertEqual(
             companies_used,
             [],
-            "No token must be requested when no cert ancestor exists for the company's CUIT",
+            "No token must be requested when no ancestor of the legal entity has a certificate",
         )
 
     def test_15_branch_with_own_cert_uses_own_certificate(self):
@@ -282,7 +286,7 @@ class TestAfipConnection(TransactionCase):
 
         Hierarchy:
           parent_company       (CUIT 20313932975, cert)
-            └─ branch_with_cert  (CUIT 30711017077, HAS own cert)   ← invoicing company
+            └─ branch_with_cert  (CUIT 20313932975, HAS own cert)   ← invoicing company
         """
         with self._mock_token_generation() as companies_used:
             connection = self._get_connection(self.branch_with_cert)
