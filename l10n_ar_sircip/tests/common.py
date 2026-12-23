@@ -88,9 +88,13 @@ class TestSircipCommon(TestArCommon):
                     % (cls.today.strftime("%Y%m"), vat, key, cls.crc[key], letter, campo7(digits))
                 )
         month_start = cls.today.replace(day=1)
-        cls.env["res.company.jurisdiction.padron"].create(
+        padron_model = cls.env["res.company.jurisdiction.padron"]
+        # The demo padron covers the same month
+        padron_model.search(
+            [("state_id", "=", cls.sircip_state.id), ("l10n_ar_padron_from_date", "=", month_start)]
+        ).unlink()
+        padron_model.create(
             {
-                "company_id": cls.company_ri.id,
                 "state_id": cls.sircip_state.id,
                 "l10n_ar_padron_from_date": month_start,
                 "l10n_ar_padron_to_date": fields.Date.end_of(month_start, "month"),

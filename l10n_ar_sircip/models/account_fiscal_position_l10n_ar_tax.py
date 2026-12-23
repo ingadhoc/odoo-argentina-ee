@@ -158,7 +158,7 @@ class AccountFiscalPositionL10nArTax(models.Model):
                 raise UserError(
                     _(
                         "No SIRCIP padron loaded for the period %(from)s to %(to)s. "
-                        "Upload it at 'Accounting / Configuration / AFIP / Company Aliquot Padron' "
+                        "Upload it at 'Accounting / Configuration / AFIP / Tax Rate Padron' "
                         "using the 'SIRCIP' jurisdiction.",
                         **{"from": from_date, "to": to_date},
                     )
