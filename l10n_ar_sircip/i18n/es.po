@@ -143,11 +143,11 @@ msgstr "Apunte contable"
 #: code:addons/l10n_ar_sircip/models/account_fiscal_position_l10n_ar_tax.py:0
 msgid ""
 "No SIRCIP padron loaded for the period %(from)s to %(to)s. Upload it at "
-"'Accounting / Configuration / AFIP / Company Aliquot Padron' using the "
+"'Accounting / Configuration / AFIP / Tax Rate Padron' using the "
 "'SIRCIP' jurisdiction."
 msgstr ""
 "No hay padrón SIRCIP cargado para el período %(from)s a %(to)s. Súbalo en "
-"'Contabilidad / Configuración / AFIP / Padrón de Alícuotas por Compañía' "
+"'Contabilidad / Configuración / AFIP / Padrón de Alícuotas' "
 "usando la jurisdicción 'SIRCIP'."
 
 #. module: l10n_ar_sircip
