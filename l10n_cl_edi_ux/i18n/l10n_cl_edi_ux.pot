@@ -1,0 +1,21 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_cl_edi_ux
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: l10n_cl_edi_ux
+#. odoo-python
+#: code:addons/l10n_cl_edi_ux/models/res_company.py:0
+msgid ""
+"«%(company)s» has no RUT, so it is an auxiliary company and cannot issue "
+"electronic documents. If it is a real branch, set the RUT of its parent "
+"company on it."
+msgstr ""
