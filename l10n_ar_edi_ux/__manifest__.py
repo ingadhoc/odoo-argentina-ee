@@ -1,6 +1,12 @@
 {
     "name": "Argentinian Electronic Invoicing UX",
+<<<<<<< 9981fbbcdd3d7ba6a24f527d2e1c5f284173f31a
     "version": "20.0.1.0.0",
+||||||| 198a247a59ee4b9c3d3b040bdb408c2f2c073a0e
+    "version": "19.0.1.9.0",
+=======
+    "version": "19.0.1.10.0",
+>>>>>>> 0e3032e48a0a405ccb461dd5932f7df98fd93525
     "category": "Localization/Argentina",
     "sequence": 14,
     "author": "ADHOC SA",
