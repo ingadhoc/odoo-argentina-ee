@@ -126,7 +126,7 @@ msgstr ""
 #: code:addons/l10n_ar_sircip/models/account_fiscal_position_l10n_ar_tax.py:0
 msgid ""
 "No SIRCIP padron loaded for the period %(from)s to %(to)s. Upload it at "
-"'Accounting / Configuration / AFIP / Company Aliquot Padron' using the "
+"'Accounting / Configuration / AFIP / Tax Rate Padron' using the "
 "'SIRCIP' jurisdiction."
 msgstr ""
 

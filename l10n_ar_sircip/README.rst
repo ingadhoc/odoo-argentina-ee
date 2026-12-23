@@ -142,7 +142,7 @@ Uso
 Carga del Padrón
 ----------------
 
-#. Ir a ``Contabilidad → Configuración → AFIP → Padrón de Alícuotas por Compañía``.
+#. Ir a ``Contabilidad → Configuración → AFIP → Padrón de Alícuotas``.
 #. Crear un nuevo registro con:
 
    * **Jurisdicción:** ``SIRCIP`` (la provincia ficticia creada por el módulo; solo se ofrece acá y en los
