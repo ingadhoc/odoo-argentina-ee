@@ -64,9 +64,22 @@ class TestArbaWsBranches(TransactionCase):
         )
 
     def test_branch_with_its_own_cit_uses_its_own_credentials(self):
-        self.branch.write({"arba_cit": "branch_cit", "l10n_ar_arba_env": "production"})
+        self.root.l10n_ar_arba_env = "demo"
+        self.branch.write({"arba_cit": "branch_cit", "l10n_ar_arba_env": "testing"})
         self.assertEqual(self.branch._l10n_ar_arba_ws_company(), self.branch)
-        self.assertEqual(self.branch._get_arba_ws_environment_type(), "production")
+        self.assertEqual(self.branch._get_arba_ws_environment_type(), "testing")
+
+    def test_environment_of_a_branch_is_resolved_on_the_company_of_the_credentials(self):
+        """Overrides that turn production into demo in test databases look at the company they are called on."""
+        res_company = type(self.env["res.company"])
+        original = res_company._get_arba_ws_environment_type
+
+        def _protected(company):
+            return "demo" if company.l10n_ar_arba_env == "production" else original(company)
+
+        self.root.l10n_ar_arba_env = "production"
+        with patch.object(res_company, "_get_arba_ws_environment_type", _protected):
+            self.assertEqual(self.branch._get_arba_ws_environment_type(), "demo")
 
     def test_branch_with_another_cuit_never_uses_them(self):
         self.assertEqual(self.other_cuit._l10n_ar_arba_ws_company(), self.other_cuit)

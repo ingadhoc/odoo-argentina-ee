@@ -74,4 +74,8 @@ class ResCompany(models.Model):
 
     def _get_arba_ws_environment_type(self):
         """Necesario para agregar luego capa seguridad en bases test/train"""
-        return self._l10n_ar_arba_ws_company().l10n_ar_arba_env
+        ws_company = self._l10n_ar_arba_ws_company()
+        if ws_company != self:
+            # Overrides that protect test databases look at the environment of the company they are called on
+            return ws_company._get_arba_ws_environment_type()
+        return ws_company.l10n_ar_arba_env
