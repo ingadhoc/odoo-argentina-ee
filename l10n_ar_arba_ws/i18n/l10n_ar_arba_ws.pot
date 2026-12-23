@@ -503,7 +503,8 @@ msgstr ""
 #: code:addons/l10n_ar_arba_ws/models/res_config_settings.py:0
 msgid ""
 "It uses the A122R credentials (CIT, client ID, secret and environment) of "
-"company %s. Set a CIT on this company to use its own."
+"company %s. Set a CIT on this company to use its own. The mode is not shared: "
+"set it on each company."
 msgstr ""
 
 #. module: l10n_ar_arba_ws

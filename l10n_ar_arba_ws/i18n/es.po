@@ -524,10 +524,12 @@ msgstr "Usa las credenciales de ARBA de la empresa %s"
 #: code:addons/l10n_ar_arba_ws/models/res_config_settings.py:0
 msgid ""
 "It uses the A122R credentials (CIT, client ID, secret and environment) of "
-"company %s. Set a CIT on this company to use its own."
+"company %s. Set a CIT on this company to use its own. The mode is not shared: "
+"set it on each company."
 msgstr ""
 "Usa las credenciales A122R (CIT, client ID, secret y entorno) de la empresa "
-"%s. Configure un CIT en esta empresa para usar las propias."
+"%s. Configure un CIT en esta empresa para usar las propias. El modo no se "
+"comparte: configúrelo en cada empresa."
 
 #. module: l10n_ar_arba_ws
 #: model:ir.model.fields,field_description:l10n_ar_arba_ws.field_res_config_settings__l10n_ar_arba_ws_shared_msg

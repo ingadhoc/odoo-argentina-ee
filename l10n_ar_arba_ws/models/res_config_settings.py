@@ -20,7 +20,7 @@ class ResConfigSettings(models.TransientModel):
             ws_company = rec.company_id._l10n_ar_arba_ws_company()
             rec.l10n_ar_arba_ws_shared_msg = ws_company != rec.company_id and _(
                 "It uses the A122R credentials (CIT, client ID, secret and environment) of company %s. "
-                "Set a CIT on this company to use its own.",
+                "Set a CIT on this company to use its own. The mode is not shared: set it on each company.",
                 ws_company.name,
             )
 
