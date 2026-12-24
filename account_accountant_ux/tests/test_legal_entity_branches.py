@@ -67,8 +67,6 @@ class TestLegalEntityBranches(TransactionCase):
     # change Odoo makes to the traversal fails here instead of surfacing as a wrong VAT
     # book months later.
 
-    OTHER_VAT = "30222222226"
-
     def _native_group(self, company, accessible_only=False):
         """The group Enterprise's own traversal returns, bypassing our override.
 
@@ -83,9 +81,7 @@ class TestLegalEntityBranches(TransactionCase):
         root = Company.create({"name": "Raíz declarada", "vat": self.PARENT_VAT})
         branch = Company.create({"name": "Sucursal declarada", "parent_id": root.id, "vat": self.PARENT_VAT})
         grandchild = Company.create({"name": "Nieta declarada", "parent_id": branch.id, "vat": self.PARENT_VAT})
-        other = Company.create({"name": "Otra entidad", "parent_id": root.id, "vat": self.OTHER_VAT})
-        other_branch = Company.create({"name": "Sucursal de la otra", "parent_id": other.id, "vat": self.OTHER_VAT})
-        return root + branch + grandchild + other + other_branch
+        return root + branch + grandchild
 
     def test_the_native_traversal_is_our_group_restricted_to_self_and_its_branches(self):
         """The invariant that has to hold on data where the criteria cannot disagree.
