@@ -376,6 +376,30 @@ class TestAccountBalanceImport(TransactionCase):
             "All moves should have accounting date 01/01/25",
         )
 
+    def test_partner_balance_import_company_currency_as_other_currency(self):
+        """The company currency in the "other currency" column must not replace the amount of the row"""
+        data = {
+            "Nombre / CUIT / Referencia Interna": ["Test Partner 1", "Test Partner 2"],
+            "Referencia": ["Reference 1", "Reference 2"],
+            "Importe": [1000, 2000],
+            "Fecha de Vencimiento (Opcional)": ["", ""],
+            "Otra Moneda (Opcional)": [self.company.currency_id.name] * 2,
+            "Importe en Otra moneda (Opcional)": ["", 900],
+        }
+        wizard = self.env["account.balance_import_wizard"].create(
+            {
+                "company_id": self.company.id,
+                "mode": "partner_balance",
+                "partner_balance_type": "receivable",
+                "journal_id": self.journal.id,
+                "counterpart_account_id": self.counterpart_account.id,
+                "accounting_date": datetime.date(2025, 1, 1),
+                "file": base64.b64encode(generate_xls(data)),
+            }
+        )
+        moves = self.env["account.move"].browse(wizard.action_import()["domain"][0][2]).sorted("ref")
+        self.assertEqual([sum(move.line_ids.mapped("debit")) for move in moves], [1000.0, 2000.0])
+
     def test_partner_balance_import_unsupported_format_raises_readable_error(self):
         """A file that is neither XLS nor XLSX (e.g. a CSV) must raise a readable error."""
         wizard = self.env["account.balance_import_wizard"].create(
