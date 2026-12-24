@@ -285,6 +285,9 @@ class AccountBalanceImport(models.TransientModel):
 
             # Locate Currency
             other_currency = self.locate_currency(dict_data.get("currency"))
+            if other_currency == company.currency_id:
+                # It is not another currency: "amount" already is in the company currency
+                other_currency = self.env["res.currency"]
 
             if other_currency and not dict_data.get("amount_company_currency"):
                 errors.append(
