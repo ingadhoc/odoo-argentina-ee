@@ -149,6 +149,36 @@ class TestLegalEntityReturns(AccountTestInvoicingCommon):
         with self.assertRaises(ValidationError):
             self.branch_1.account_opening_date = "2025-01-01"
 
+    def test_an_auxiliary_takes_the_opening_date_when_it_gets_the_tax_id_of_its_parent(self):
+        auxiliary = self._create_company(name="Auxiliary", parent_id=self.parent.id, vat=False)
+        self.parent.account_opening_date = "2026-01-01"
+        self.assertFalse(auxiliary.account_opening_date)
+        auxiliary.vat = self.PARENT_VAT
+        self.assertEqual(auxiliary.account_opening_date, self.parent.account_opening_date)
+
+    def test_the_report_warns_about_selected_companies_of_another_legal_entity(self):
+        """The native warning only looks at the branches below the active company."""
+        separate = self._create_company(name="Separate company", vat="30222222227")
+        auxiliary = self._create_company(name="Auxiliary", parent_id=self.parent.id, vat=False)
+        self.env.user.company_ids |= separate + auxiliary
+        (self.entity + separate + auxiliary).account_fiscal_country_id = self.env.ref("base.ar")
+        key = "l10n_ar_account_reports.warning_other_legal_entity_companies"
+        for active, others, excluded in (
+            (self.parent, separate, separate),
+            (self.parent, auxiliary, auxiliary),
+            (auxiliary, self.parent, self.parent),
+            (self.parent, self.branch_1, None),
+        ):
+            with self.subTest(active=active.name, others=others.name):
+                report = self.ar_return_type.report_id.with_context(allowed_company_ids=(active + others).ids)
+                report.filter_multi_company = "tax_units"
+                warnings = {}
+                report._generate_common_warnings(report.get_options({}), warnings)
+                if excluded:
+                    self.assertIn(excluded.name, warnings[key]["excluded"])
+                else:
+                    self.assertNotIn(key, warnings)
+
     def test_company_without_tax_id_cannot_start_a_tax_return(self):
         company = self._create_company(
             name="Auxiliar sin CUIT",
