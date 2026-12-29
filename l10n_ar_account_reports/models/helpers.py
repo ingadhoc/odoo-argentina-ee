@@ -1,6 +1,7 @@
 import re
 import unicodedata
 
+from odoo import fields
 from odoo.tools import ustr
 
 #########
@@ -97,8 +98,9 @@ def get_standard_lines_domain(company_ids, options):
     state = options.get("all_entries") and "all" or "posted"
     if state and state.lower() != "all":
         domain += [("move_id.state", "=", state)]
+    # A date picked by hand reaches the export as a datetime with timezone until the report reloads
     if options.get("date").get("date_to"):
-        domain += [("date", "<=", options["date"]["date_to"])]
+        domain += [("date", "<=", fields.Date.to_date(options["date"]["date_to"]))]
     if options.get("date").get("date_from"):
-        domain += [("date", ">=", options["date"]["date_from"])]
+        domain += [("date", ">=", fields.Date.to_date(options["date"]["date_from"]))]
     return domain
