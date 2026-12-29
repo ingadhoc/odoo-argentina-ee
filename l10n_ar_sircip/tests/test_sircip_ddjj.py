@@ -95,6 +95,18 @@ class TestSircipDdjj(TestSircipCommon):
         with zipfile.ZipFile(io.BytesIO(values["file_content"])) as zip_file:
             self.assertEqual(zip_file.namelist(), ["%s.txt" % name])
 
+    def test_ddjj_date_picked_by_hand(self):
+        """Exporting before the report reloads, when the picked dates still carry time and timezone, gives the same
+        records: perceptions and informative ones."""
+        self._sircip_invoice(self.partners["digit2"], post=True)
+        self._sircip_invoice(self.partners["letter_a"], post=True)
+        options = self._options()
+        expected = self.handler._sircip_get_txt_rows(options, self.company_ri.ids)
+        self.assertIn("2", [row[RECORD] for row in expected])
+        for key in ("date_from", "date_to"):
+            options["date"][key] += "T00:00:00.000-03:00"
+        self.assertEqual(self.handler._sircip_get_txt_rows(options, self.company_ri.ids), expected)
+
     def test_ddjj_records(self):
         """Each perception is declared with its record type, delivery jurisdiction and amount; letter A invoices
         go as informative and credit notes reference the original invoice."""

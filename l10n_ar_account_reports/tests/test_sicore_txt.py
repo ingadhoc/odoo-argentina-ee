@@ -71,6 +71,23 @@ class TestSicoreTxt(TestL10nArAccountReportsCommon):
         self.assertEqual(record[111:131].rstrip(), self.partner_perceived.vat)
         self.assertEqual(record[131:145], "0" * 14)
 
+    def test_txt_con_fecha_elegida_a_mano(self):
+        """Exportar antes de que el reporte recargue da el mismo archivo.
+
+        Hasta la recarga, la pantalla manda la fecha elegida con hora y zona horaria.
+        """
+        self._create_invoice(self.tax_perception_vat, "2035-03-01")
+        self._create_invoice(self.tax_perception_vat, "2035-03-15")
+        report = self.env.ref("l10n_ar_account_reports.l10n_ar_sicore_report")
+        options = self._report_options(report, "2035-03-01", "2035-03-15")
+        expected = self.handler.sicore_book_export_files_to_txt(options)["file_content"]
+        self.assertEqual(expected.count(b"\r\n"), 2)
+
+        for key in ("date_from", "date_to"):
+            options["date"][key] += "T00:00:00.000-03:00"
+
+        self.assertEqual(self.handler.sicore_book_export_files_to_txt(options)["file_content"], expected)
+
     def test_registro_de_percepcion_de_iva(self):
         """La percepción de IVA usa el impuesto 0767 y el código de operación 2,
         y el comprobante sale del tipo de documento."""
