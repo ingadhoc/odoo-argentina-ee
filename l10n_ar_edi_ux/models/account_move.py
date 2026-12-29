@@ -30,10 +30,13 @@ class AccountMove(models.Model):
         help="Solo se envía esta información si la factura es de exportación y el 'Concepto AFIP' es 'Productos / Exportación definitiva de bienes'",
     )
 
+    def _l10n_ar_afip_authorized(self):
+        """Documents accepted by ARCA. A CAE typed by hand has no ARCA result, so it is left out."""
+        return self.filtered(lambda x: x.journal_id.l10n_ar_afip_ws and x.l10n_ar_afip_result in ("A", "O"))
+
     @api.ondelete(at_uninstall=False)
     def _unlink_except_l10n_ar_afip_authorized(self):
-        authorized = self.filtered(lambda x: x.journal_id.l10n_ar_afip_ws and x.l10n_ar_afip_result in ("A", "O"))
-        if authorized:
+        if authorized := self._l10n_ar_afip_authorized():
             raise UserError(
                 _(
                     "You can't delete documents already authorized in ARCA (they have a CAE): %(documents)s.\n"
@@ -42,6 +45,31 @@ class AccountMove(models.Model):
                     documents=", ".join(authorized.mapped("display_name")),
                 )
             )
+
+    def button_cancel(self):
+        if authorized := self._l10n_ar_afip_authorized():
+            raise UserError(
+                _(
+                    "You can't cancel documents already authorized in ARCA (they have a CAE): %(documents)s.\n"
+                    "Issue a credit note instead. A cancelled document is left out of the VAT book and the "
+                    "customer's balance, but it is still valid for ARCA.",
+                    documents=", ".join(authorized.mapped("display_name")),
+                )
+            )
+        return super().button_cancel()
+
+    def delete_number(self):
+        # The button comes from account_ux, which is not a dependency: without it, nothing calls this method.
+        if authorized := self._l10n_ar_afip_authorized():
+            raise UserError(
+                _(
+                    "You can't delete the number of documents already authorized in ARCA (they have a CAE): "
+                    "%(documents)s.\nThat number is already used in ARCA: deleting it puts the numbering out of "
+                    "sync and the next documents are rejected (error 10016).",
+                    documents=", ".join(authorized.mapped("display_name")),
+                )
+            )
+        return super().delete_number()
 
     def _found_related_invoice(self):
         """
