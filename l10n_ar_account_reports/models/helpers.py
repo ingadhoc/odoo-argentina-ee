@@ -1,15 +1,9 @@
 import re
 import unicodedata
 
-<<<<<<< bf5f69350ea4c4c2cf0fa900719a22594836fc18
+from odoo import fields
 from odoo.addons.l10n_ar.tools.partner_identifiers import AR_CUIT_AFIP_CODE
 from odoo.exceptions import UserError
-||||||| e81f13884c4b63351b3c89457e0f84cf7e5347c9
-from odoo.tools import ustr
-=======
-from odoo import fields
-from odoo.tools import ustr
->>>>>>> 1e9b945b4432efa726231b00aebea8653b4ac753
 
 #########
 # helpers
