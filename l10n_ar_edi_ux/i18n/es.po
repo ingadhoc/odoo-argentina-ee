@@ -674,3 +674,31 @@ msgstr ""
 "Emití una nota de crédito para anularlos. Eliminar un comprobante autorizado "
 "desincroniza la numeración con ARCA y puede generar errores en tus "
 "declaraciones impositivas."
+
+#. module: l10n_ar_edi_ux
+#. odoo-python
+#: code:addons/l10n_ar_edi_ux/models/account_move.py:0
+msgid ""
+"You can't cancel documents already authorized in ARCA (they have a CAE): "
+"%(documents)s.\n"
+"Issue a credit note instead. A cancelled document is left out of the VAT "
+"book and the customer's balance, but it is still valid for ARCA."
+msgstr ""
+"No podés cancelar comprobantes ya autorizados en ARCA (tienen CAE): "
+"%(documents)s.\n"
+"Emití una nota de crédito para anularlos. Un comprobante cancelado queda "
+"fuera del libro IVA y del saldo del cliente, pero para ARCA sigue vigente."
+
+#. module: l10n_ar_edi_ux
+#. odoo-python
+#: code:addons/l10n_ar_edi_ux/models/account_move.py:0
+msgid ""
+"You can't delete the number of documents already authorized in ARCA (they "
+"have a CAE): %(documents)s.\n"
+"That number is already used in ARCA: deleting it puts the numbering out of "
+"sync and the next documents are rejected (error 10016)."
+msgstr ""
+"No podés eliminar el número de comprobantes ya autorizados en ARCA (tienen "
+"CAE): %(documents)s.\n"
+"Ese número ya está usado en ARCA: eliminarlo desincroniza la numeración y los "
+"próximos comprobantes son rechazados (error 10016)."
