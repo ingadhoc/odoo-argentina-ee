@@ -43,8 +43,7 @@ class AccountFiscalYear(models.Model):
                     _(
                         "«%(company)s» is not the head of its legal entity —«%(head)s» is— so it cannot have "
                         "a fiscal year of its own: the fiscal year is defined once for the whole legal entity. "
-                        "Create it on «%(head)s», or give «%(company)s» its own Tax ID if it really is a "
-                        "different legal entity.",
+                        "Create it on «%(head)s», or clear the Tax ID of «%(company)s» if it is an auxiliary company.",
                         company=company.display_name,
                         head=company.legal_entity_root_id.display_name,
                     )
