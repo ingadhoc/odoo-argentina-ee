@@ -182,40 +182,29 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
         return lines
 
     def _get_tucuman_retper_txt_file(self, move_lines):
-        """Genera el contenido del archivo RETPER.txt para Tucumán."""
+        """Genera el contenido del archivo RETPER.txt para Tucumán: los datos de los sujetos retenidos o percibidos."""
         lines = []
         for line in move_lines:
+            partner = line.partner_id
             content = ""
-            is_perception = line.move_id.is_invoice()
-            # 1, FECHA, longitud: 8. Formato AAAAMMDD
-            content += fields.Date.from_string(line.date).strftime("%Y%m%d")
-            # 2, TIPODOC, longitud: 2
-            content += line.partner_id.l10n_latam_identification_type_id.l10n_ar_afip_code
-            # 3, DOCUMENTO, longitud: 11
-            content += line.partner_id.l10n_ar_vat
-            # 4, TIPO COMP, longitud: 2
-            # 99 para retenciones por el ejemplo que pasó en el archivo adjunto el cliente en la tarea 38200
-            content += line.move_id.l10n_latam_document_type_id.code.zfill(2) if is_perception else "99"
-            # 5, LETRA, longitud: 1
-            content += line.move_id.l10n_latam_document_type_id.l10n_ar_letter if is_perception else " "
-            # 6, COD. LUGAR EMISION, longitud: 4
-            document_number_parts = line.move_id._l10n_ar_get_document_number_parts(
-                line.move_id.l10n_latam_document_number, line.l10n_latam_document_type_id.code
-            )
-            content += str(document_number_parts["point_of_sale"]).zfill(4)
-            # 7, NUMERO, longitud: 8
-            content += str(document_number_parts["invoice_number"]).zfill(8)
-            # 8, BASE_CALCULO, longitud: 15,2
-            # 8, BASE_CALCULO, longitud: 15,2
-            # TODO: le tuve que agregar abs(), investigar si está bien que en facturas
-            # de cliente line.tax_base_amount da negativo y por qué da positivo en nc
-            # En 18 no hace falta agregarle abs()
-            content += "%015.2f" % (abs(line.tax_base_amount) if is_perception else line.withholding_id.base_amount)
-            # 9, PORCENTAJE/ALICUOTA, longitud: 6,3
-            tax = line._get_settlement_tax()
-            content += "%06.3f" % tax.amount
-            # 10, MONTO_RET/PER, longitud: 15,2
-            content += "%015.2f" % abs(line.balance)
+            # 1, TIPODOC, longitud: 2
+            content += partner.l10n_latam_identification_type_id.l10n_ar_afip_code
+            # 2, DOCUMENTO, longitud: 11
+            content += partner.l10n_ar_vat
+            # 3, NOMBRE, longitud: 40
+            content += partner.name[:40].ljust(40)
+            # 4, DOMICILIO, longitud: 40
+            content += partner.street[:40].ljust(40)
+            # 5, Nro, longitud: 5. Va fijo en 99999: el número ya sale en el domicilio
+            content += "9" * 5
+            # 6, LOCALIDAD, longitud: 15
+            content += partner.city[:15].ljust(15)
+            # 7, PROVINCIA, longitud: 15
+            content += partner.state_id.name[:15].ljust(15)
+            # 8, NO USADO, longitud: 11
+            content += " " * 11
+            # 9, C. POSTAL, longitud: 8
+            content += partner.zip[:8].rjust(8)
             content += "\r\n"
             lines.append(remove_accents_and_dieresis(content))
         return lines
