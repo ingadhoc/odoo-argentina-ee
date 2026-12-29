@@ -4,7 +4,7 @@
 ##############################################################################
 {
     "name": "SIRCIP - Percepciones Convenio Multilateral",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Localization/Argentina",
     "author": "ADHOC SA",
     "website": "www.adhoc.com.ar",
