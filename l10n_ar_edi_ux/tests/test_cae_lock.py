@@ -47,3 +47,25 @@ class TestCaeLock(TestArEdiCommon):
         invoice = self._new_invoice()
         invoice.unlink()
         self.assertFalse(invoice.exists())
+
+    def test_cancel_blocked_when_accepted_in_arca(self):
+        for result in ("A", "O"):
+            invoice = self._new_invoice()
+            self._set_cae(invoice, result)
+            with self.assertRaises(UserError):
+                invoice.button_cancel()
+
+    def test_cancel_allowed_with_manual_cae(self):
+        invoice = self._new_invoice()
+        self._set_cae(invoice)
+        invoice.button_cancel()
+        self.assertEqual(invoice.state, "cancel")
+
+    def test_delete_number_blocked_when_accepted_in_arca(self):
+        """Documents cancelled before the cancel lock existed must keep their number too."""
+        invoice = self._new_invoice()
+        self._set_cae(invoice, "A")
+        invoice.write({"name": "FA-A 00001-00000010", "state": "cancel"})
+        with self.assertRaises(UserError):
+            invoice.delete_number()
+        self.assertEqual(invoice.name, "FA-A 00001-00000010")
