@@ -20,7 +20,6 @@ class TestArbaWsBranches(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.cuit_type = cls.env.ref("l10n_ar.it_cuit")
         cls.root = cls._create_company("Root", "30697130841")
         cls.branch = cls._create_company("Branch", "30697130841", parent=cls.root)
         cls.other_cuit = cls._create_company("Other CUIT", "30500010084", parent=cls.root)
@@ -35,9 +34,15 @@ class TestArbaWsBranches(TransactionCase):
 
     @classmethod
     def _create_company(cls, name, cuit, parent=None):
-        company = cls.env["res.company"].create({"name": name, "parent_id": parent.id if parent else False})
-        company.partner_id.write({"l10n_latam_identification_type_id": cls.cuit_type.id, "vat": cuit})
-        return company
+        return cls.env["res.company"].create(
+            {
+                "name": name,
+                "parent_id": parent.id if parent else False,
+                "country_id": cls.env.ref("base.ar").id,
+                "currency_id": cls.env.ref("base.ARS").id,
+                "vat": cuit,
+            }
+        )
 
     def _get_token_request(self, company):
         """The URL and payload sent to ARBA to get the A122R token of ``company``."""
