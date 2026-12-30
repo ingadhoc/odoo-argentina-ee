@@ -189,6 +189,15 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
         """
         return partner.l10n_ar_afip_code + self._tucuman_document_number(partner)
 
+    @api.model
+    def _tucuman_clean_text(self, value):
+        """Text as it is written to the file: one line, without accents nor characters outside ISO-8859-1.
+
+        Cleaning can change the length, so it has to be done before cutting and padding the field.
+        """
+        text = remove_accents_and_dieresis(" ".join((value or "").split()))
+        return text.encode("ISO-8859-1", "ignore").decode("ISO-8859-1")
+
     def _get_tucuman_datos_txt_file(self, move_lines):
         """Genera el contenido del archivo DATOS.txt para Tucumán."""
         self._tucuman_validate_identification(move_lines)
@@ -236,21 +245,21 @@ class L10n_ArTucumanReportHandler(models.AbstractModel):
             # 1, TIPODOC, longitud: 2 y 2, DOCUMENTO, longitud: 11
             content += self._tucuman_partner_identification(partner)
             # 3, NOMBRE, longitud: 40
-            content += partner.name[:40].ljust(40)
+            content += self._tucuman_clean_text(partner.name)[:40].ljust(40)
             # 4, DOMICILIO, longitud: 40
-            content += partner.street[:40].ljust(40)
+            content += self._tucuman_clean_text(partner.street)[:40].ljust(40)
             # 5, Nro, longitud: 5. Va fijo en 99999: el número ya sale en el domicilio
             content += "9" * 5
             # 6, LOCALIDAD, longitud: 15
-            content += partner.city[:15].ljust(15)
+            content += self._tucuman_clean_text(partner.city)[:15].ljust(15)
             # 7, PROVINCIA, longitud: 15
-            content += partner.state_id.name[:15].ljust(15)
+            content += self._tucuman_clean_text(partner.state_id.name)[:15].ljust(15)
             # 8, NO USADO, longitud: 11
             content += " " * 11
             # 9, C. POSTAL, longitud: 8
-            content += partner.zip[:8].rjust(8)
+            content += self._tucuman_clean_text(partner.zip)[:8].rjust(8)
             content += "\r\n"
-            lines.append(remove_accents_and_dieresis(content))
+            lines.append(content)
         return lines
 
     def _get_tucuman_ncfact_txt_file(self, move_lines):
