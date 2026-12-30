@@ -21,11 +21,10 @@ class TestLegalEntityReports(AccountTestInvoicingCommon):
 
     Scenario, all under the same root: a parent company with a Tax ID, two branches
     declaring the same one (the same legal entity, and sisters of each other) and a third
-    one with a Tax ID of its own, which is a different legal entity.
+    one without a Tax ID, which is a different legal entity.
     """
 
     PARENT_VAT = "30111111118"
-    OTHER_VAT = "30999999995"
     MISSING_WARNING = "account_accountant_ux.warning_missing_legal_entity_companies"
     SETTLEMENT_TITLE = "Settlement of the tests"
 
@@ -41,7 +40,7 @@ class TestLegalEntityReports(AccountTestInvoicingCommon):
             {"name": "Sucursal hermana", "parent_id": cls.parent.id, "vat": cls.PARENT_VAT}
         )
         cls.other_entity = cls.env["res.company"].create(
-            {"name": "Sucursal otro CUIT", "parent_id": cls.parent.id, "vat": cls.OTHER_VAT}
+            {"name": "Auxiliar sin CUIT", "parent_id": cls.parent.id, "vat": False}
         )
         # The settlement button is this module's, and it is the one button the tests are
         # about, so they turn it on here instead of depending on whichever other module

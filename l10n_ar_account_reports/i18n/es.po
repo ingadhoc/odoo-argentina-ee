@@ -1755,7 +1755,7 @@ msgid ""
 "These selected companies belong to another legal entity and are not "
 "included:"
 msgstr ""
-"Estas empresas seleccionadas pertenecen a otra entidad legal y no están "
+"Estas compañías seleccionadas pertenecen a otra entidad fiscal y no están "
 "incluidas:"
 
 #. module: l10n_ar_account_reports

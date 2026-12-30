@@ -23,7 +23,6 @@ class TestLegalEntityFiscalYear(TransactionCase):
     """
 
     PARENT_VAT = "30111111118"
-    OTHER_VAT = "30222222227"
 
     @classmethod
     def setUpClass(cls):
@@ -40,9 +39,7 @@ class TestLegalEntityFiscalYear(TransactionCase):
         cls.same_entity = Company.create(
             {"name": "Sucursal mismo CUIT", "parent_id": cls.parent.id, "vat": cls.PARENT_VAT}
         )
-        cls.other_entity = Company.create(
-            {"name": "Otra razón social", "parent_id": cls.parent.id, "vat": cls.OTHER_VAT}
-        )
+        cls.other_entity = Company.create({"name": "Otra entidad", "parent_id": cls.parent.id, "vat": False})
         cls.FiscalYear = cls.env["account.fiscal.year"]
 
     def _create_fiscal_year(self, company, date_from, date_to):
