@@ -1,12 +1,13 @@
 import base64
 from contextlib import contextmanager
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import file_open
+from zeep.exceptions import Fault
 
 
 @tagged("post_install", "-at_install")
@@ -226,6 +227,21 @@ class TestAfipConnection(TransactionCase):
         """Thin wrapper that skips the DB commit injected by the base method."""
         return company.with_context(l10n_ar_invoice_skip_commit=True)._l10n_ar_get_connection(afip_ws)
 
+    def _get_connection_error(self, company, afip_ws, fault):
+        """Return the message shown when ARCA answers the token request with the given fault."""
+        client = MagicMock()
+        client.service.loginCms.side_effect = Fault(fault)
+        Certificate = type(self.env["certificate.certificate"])
+        with (
+            patch("odoo.addons.l10n_ar_edi.models.l10n_ar_afipws_connection.Client", return_value=client),
+            patch.object(Certificate, "_l10n_ar_pkcs7_sign", return_value=b"signed"),
+            patch.object(Certificate, "is_valid", True),
+            self.assertRaises(UserError) as ctx,
+        ):
+            self._get_connection(company, afip_ws)
+        client.service.loginCms.assert_called_once()
+        return ctx.exception.args[0]
+
     # ------------------------------------------------------------------
     # _l10n_ar_get_connection tests
     # ------------------------------------------------------------------
@@ -431,3 +447,42 @@ class TestAfipConnection(TransactionCase):
             self.company_matching._check_match_between_certificate_and_company()
         except UserError as exc:
             self.fail(f"Unexpected UserError for a dashed company CUIT: {exc}")
+
+    def test_50_service_not_delegated_names_company_and_service(self):
+        """The error names the company that owns the certificate and the service as ARCA shows it."""
+        fault = "Computador no autorizado a acceder al servicio"
+        for company, afip_ws, service in (
+            (self.parent_company, "wsfe", "Factura Electrónica"),
+            (self.parent_company, "ws_sr_constancia_inscripcion", "Consulta de Constancia de Inscripción"),
+            # the branch uses the certificate of its parent, where the service has to be delegated
+            (self.child_company, "wsfe", "Factura Electrónica"),
+        ):
+            with self.subTest(company=company.name, afip_ws=afip_ws):
+                message = self._get_connection_error(company, afip_ws, fault)
+                self.assertIn(f"certificate of {self.parent_company.name} ", message)
+                self.assertIn(f'"{service}"', message)
+                self.assertNotIn(fault, message)
+                self.assertNotIn(self.child_company.name, message)
+
+    def test_52_service_not_delegated_explains_where_to_fix_it(self):
+        """Testing certificates are authorized in WSASS, production ones in Administrador de Relaciones."""
+        fault = "Computador no autorizado a acceder al servicio"
+        Company = type(self.env["res.company"])
+        for environment, place, other_place in (
+            ("testing", "WSASS", "Administrador de Relaciones"),
+            ("production", "Administrador de Relaciones", "WSASS"),
+        ):
+            with (
+                self.subTest(environment=environment),
+                patch.object(Company, "_get_environment_type", return_value=environment),
+            ):
+                message = self._get_connection_error(self.parent_company, "wsfe", fault)
+                self.assertIn(place, message)
+                self.assertNotIn(other_place, message)
+                self.assertIn(f"in the Settings of {self.parent_company.name}.", message)
+
+    def test_55_other_token_errors_keep_upstream_message(self):
+        fault = "ns1:cms.cert.expired: Certificado expirado"
+        message = self._get_connection_error(self.parent_company, "wsfe", fault)
+        self.assertIn(fault, message)
+        self.assertNotIn("delegated", message)
