@@ -674,3 +674,42 @@ msgstr ""
 "Emití una nota de crédito para anularlos. Eliminar un comprobante autorizado "
 "desincroniza la numeración con ARCA y puede generar errores en tus "
 "declaraciones impositivas."
+
+#. module: l10n_ar_edi_ux
+#. odoo-python
+#: code:addons/l10n_ar_edi_ux/models/l10n_ar_afipws_connection.py:0
+msgid ""
+"Authorize that service for the certificate in WSASS, the ARCA site for "
+"testing certificates."
+msgstr ""
+"Autoriza ese servicio al certificado en WSASS, el sitio de ARCA para los "
+"certificados de homologación."
+
+#. module: l10n_ar_edi_ux
+#. odoo-python
+#: code:addons/l10n_ar_edi_ux/models/l10n_ar_afipws_connection.py:0
+msgid ""
+"Delegate that service to the certificate in ARCA, from Administrador de "
+"Relaciones de Clave Fiscal."
+msgstr ""
+"Delega ese servicio al certificado en ARCA, desde Administrador de "
+"Relaciones de Clave Fiscal."
+
+#. module: l10n_ar_edi_ux
+#. odoo-python
+#: code:addons/l10n_ar_edi_ux/models/l10n_ar_afipws_connection.py:0
+msgid ""
+"The ARCA certificate of %(company)s does not have the service "
+"\"%(service)s\" delegated."
+msgstr ""
+"El certificado de ARCA de %(company)s no tiene delegado el servicio "
+"«%(service)s»."
+
+#. module: l10n_ar_edi_ux
+#. odoo-python
+#: code:addons/l10n_ar_edi_ux/models/l10n_ar_afipws_connection.py:0
+msgid ""
+"Then check it with \"Test Connections\" in the Settings of %(company)s."
+msgstr ""
+"Después, compruébalo con «Conexiones de prueba» en los Ajustes de "
+"%(company)s."
