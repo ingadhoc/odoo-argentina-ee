@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.form</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="l10n_cl_edi.view_company_l10n_cl_edi_form"/>
+        <field name="arch" type="xml">
+            <!-- A branch with a RUT always has the one of its parent, so it is not a taxpayer apart -->
+            <xpath expr="//div[hasclass('alert-warning')][@invisible=&quot;country_id != %(base.cl)d or not parent_id or not vat&quot;]" position="replace"/>
+        </field>
+    </record>
+
+</odoo>
