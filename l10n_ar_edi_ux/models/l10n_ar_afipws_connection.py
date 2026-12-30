@@ -22,6 +22,16 @@ DEFAULT_WSDL_CACHE_TTL = 300
 ARCA_UNAVAILABLE = "unavailable"
 ARCA_UNCONFIRMED = "unconfirmed"
 
+ARCA_NOT_DELEGATED = "Computador no autorizado a acceder al servicio"
+# Names shown by ARCA when delegating a webservice, so they must not be translated
+ARCA_WS_NAMES = {
+    "wsfe": "Factura Electrónica",
+    "wsfex": "Factura Electrónica de Exportación",
+    "wsbfe": "Bonos Fiscales Electrónicos (BFE)",
+    "wscdc": "Constatación de Comprobantes (WSCDC)",
+    "ws_sr_constancia_inscripcion": "Consulta de Constancia de Inscripción",
+}
+
 
 class L10nArAfipwsConnection(models.Model):
     _inherit = "l10n_ar.afipws.connection"
@@ -52,6 +62,8 @@ class L10nArAfipwsConnection(models.Model):
         # EXTEND l10n_ar_edi
         """We want to check first if the certificate match with the company CUIT before trying to get token data"""
         company._check_match_between_certificate_and_company()
+        # _l10n_ar_process_connection_error does not receive the company that owns the certificate
+        self = self.with_context(l10n_ar_certificate_company_id=company.id)
         return super()._l10n_ar_get_token_data(company, afip_ws)
 
     def _get_client(self, return_transport=False):
@@ -119,10 +131,37 @@ class L10nArAfipwsConnection(models.Model):
         )
 
     @api.model
+    def _l10n_ar_not_delegated_message(self, company, env_type, afip_ws):
+        service = ARCA_WS_NAMES.get(afip_ws) or dict(self._get_l10n_ar_afip_ws()).get(afip_ws, afip_ws)
+        if env_type == "testing":
+            how_to_fix = _(
+                "Authorize that service for the certificate in WSASS, the ARCA site for testing certificates."
+            )
+        else:
+            how_to_fix = _(
+                "Delegate that service to the certificate in ARCA, from Administrador de Relaciones de Clave Fiscal."
+            )
+        return "\n\n".join(
+            [
+                _(
+                    'The ARCA certificate of %(company)s does not have the service "%(service)s" delegated.',
+                    company=company.name,
+                    service=service,
+                ),
+                how_to_fix,
+                _('Then check it with "Test Connections" in the Settings of %(company)s.', company=company.name),
+            ]
+        )
+
+    @api.model
     def _l10n_ar_process_connection_error(self, error, env_type, afip_ws):
         # EXTEND l10n_ar_edi
-        """Show a clear message when ARCA is down instead of the raw HTTP error and URL"""
+        """Show a clear message when ARCA is down or the service is not delegated, instead of the raw error"""
         if self._l10n_ar_arca_error_kind(error):
             _logger.info("ARCA %s webservice unavailable: %r", afip_ws, error)
             raise UserError(self._l10n_ar_arca_error_message(ARCA_UNAVAILABLE)) from error
+        company = self.env["res.company"].sudo().browse(self.env.context.get("l10n_ar_certificate_company_id"))
+        if company and ARCA_NOT_DELEGATED in str(error):
+            _logger.info("ARCA %s webservice not delegated to the certificate of %s", afip_ws, company.name)
+            raise UserError(self._l10n_ar_not_delegated_message(company, env_type, afip_ws)) from error
         return super()._l10n_ar_process_connection_error(error, env_type, afip_ws)
