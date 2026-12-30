@@ -147,6 +147,20 @@ class TestArbaWsBranches(TransactionCase):
         self.assertEqual(dj_model._ensure_dj(today, self.root), ddjj, "One DDJJ per fiscal entity and period")
         self.assertEqual(dj_model._ensure_dj(today, self.other_cuit).company_id, self.other_cuit)
 
+    def test_demo_ddjj_of_a_branch_that_now_uses_the_parent_environment(self):
+        """A DDJJ the branch opened in demo does not exist in ARBA: updating its status never asks for it."""
+        self.root.arba_cit = False
+        ddjj = self.env["l10n_ar.dj.arba"]._ensure_dj(fields.Date.today(), self.branch)
+        self.assertEqual(ddjj.company_id, self.branch)
+        self.assertTrue(ddjj.name.startswith("Demo-"))
+
+        self.root.arba_cit = "root_cit"
+        self.assertEqual(self.branch._get_arba_ws_environment_type(), "testing")
+        with patch.object(type(ddjj), "_process_arba_response") as arba_request:
+            ddjj.action_update_status()
+        arba_request.assert_not_called()
+        self.assertEqual(ddjj.state, "close")
+
     def test_settings_of_a_branch_say_whose_credentials_it_uses(self):
         branch_settings = self.env["res.config.settings"].with_company(self.branch).create({})
         self.assertIn(self.root.name, branch_settings.l10n_ar_arba_ws_shared_msg)

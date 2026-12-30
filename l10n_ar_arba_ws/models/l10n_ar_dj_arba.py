@@ -641,7 +641,8 @@ class L10nArDjArba(models.Model):
         self.ensure_one()
         env_type = self.company_id.sudo()._get_arba_ws_environment_type()
         ok_msg = self.env._("The DDJJ's status has been updated")
-        if env_type == "demo":
+        # A DDJJ opened in demo does not exist in ARBA, whatever the environment is now
+        if env_type == "demo" or (self.name or "").startswith("Demo-"):
             # Simular que nos conectamos y hacemos la declaracion pero modo dummy local
             self.state = "open" if self.state != "open" else "close"
             self.message_post(body=self.env._("(DEMO MODE) %s", ok_msg))
